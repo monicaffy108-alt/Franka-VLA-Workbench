@@ -1,0 +1,19 @@
+{
+  "name": "GP200-15-12X9 compatible print target",
+  "pattern": "checkerboard",
+  "squares": [
+    12,
+    9
+  ],
+  "inner_corners": [
+    11,
+    8
+  ],
+  "square_mm": 15,
+  "outer_border_mm": 15,
+  "board_mm": [
+    210,
+    165
+  ],
+  "print": "100% actual size; disable fit-to-page"
+}

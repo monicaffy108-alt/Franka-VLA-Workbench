@@ -64,10 +64,16 @@ def rigid_transform(value: ArrayLike, name: str = "transform") -> Array:
     if matrix.shape != (4, 4) or not np.isfinite(matrix).all():
         raise ValueError(f"{name} must be a finite 4 x 4 matrix")
     rotation = matrix[:3, :3]
+    # libfranka 0.9 serializes factory F_T_EE values such as 0.707099974,
+    # whose orthogonality error is about 2e-5. Keep this below pose-quality
+    # tolerances while accepting the legacy controller's float representation.
+    rotation_tolerance = 5e-5
     if not (
         np.allclose(matrix[3], [0, 0, 0, 1], rtol=0, atol=1e-8)
-        and np.allclose(rotation.T @ rotation, np.eye(3), rtol=0, atol=1e-5)
-        and np.isclose(np.linalg.det(rotation), 1, rtol=0, atol=1e-5)
+        and np.allclose(
+            rotation.T @ rotation, np.eye(3), rtol=0, atol=rotation_tolerance
+        )
+        and np.isclose(np.linalg.det(rotation), 1, rtol=0, atol=rotation_tolerance)
     ):
         raise ValueError(
             f"{name} must contain a proper rotation and homogeneous last row"
@@ -83,9 +89,20 @@ def transform(state: Record) -> Array:
 
 
 def check_state(state: Record) -> None:
-    """Reject moving, non-idle, erroneous, or malformed robot states."""
-    if state["robot_mode"] != 1 or state["has_errors"]:
-        raise ValueError("Robot must be Idle and free of errors before sampling")
+    """Validate stationary robot states for read-only calibration.
+
+    ``kGuiding`` is accepted so an operator can collect a stationary pose while
+    freehand guidance remains enabled. ``kUserStopped`` is also accepted for
+    reading a stopped arm; this does not release the stop or enable motion.
+    The collector retains its bracketed before/after pose checks.
+    """
+    acceptable_modes = (1, 3, 5)  # libfranka: kIdle, kGuiding, kUserStopped
+    if state["robot_mode"] not in acceptable_modes or state["has_errors"]:
+        raise ValueError(
+            "Robot must be Idle (1), Guiding (3), or UserStopped (5), and "
+            "free of errors before sampling; "
+            f"got robot_mode={state['robot_mode']}, has_errors={state['has_errors']}"
+        )
     velocity = np.asarray(state["dq"], dtype=float)
     if velocity.shape != (7,) or not np.isfinite(velocity).all():
         raise ValueError("Robot dq must contain seven finite joint velocities")
@@ -146,6 +163,9 @@ def check_camera(camera: Record, reference: Record) -> None:
     """Require the same camera identity, resolution, and intrinsics."""
     for key in ("serial", "width", "height", "distortion_model"):
         if camera[key] != reference[key]:
+            raise ValueError(f"Camera {key} changed relative to the reference sample")
+    for key in ("rotate_deg", "optical_frame", "intrinsics_pixel_transform"):
+        if camera.get(key) != reference.get(key):
             raise ValueError(f"Camera {key} changed relative to the reference sample")
     for key in ("K", "distortion"):
         current = np.asarray(camera[key], dtype=float)

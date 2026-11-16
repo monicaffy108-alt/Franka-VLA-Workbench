@@ -1,0 +1,29 @@
+{
+  "status": "read_only_diagnosis_no_recovery_performed",
+  "observed_feedback": [
+    {
+      "activated": true,
+      "status": 0,
+      "fault": 9,
+      "position": 3,
+      "goto_requested": false
+    },
+    {
+      "activated": true,
+      "status": 0,
+      "fault": 0,
+      "position": 3,
+      "goto_requested": false
+    }
+  ],
+  "diagnosis": "Communication timeout cleared after status reads; activation state remains 0, not ready (3). gACT alone does not establish activation completion.",
+  "startup_log_limitation": "Original failed startup did not log raw registers; current reads establish present condition, not exact historical register values.",
+  "commands_sent_by_diagnosis": [
+    "status",
+    "status",
+    "status"
+  ],
+  "ui_fix": "Separate startup failure before move, confirmed stop after move, and unconfirmed cleanup. Readiness errors now include actual registers.",
+  "tests": "99 calibration tests passed; Ruff passed",
+  "code_deployment": "Files updated; running web service not restarted; original fault remains latched."
+}

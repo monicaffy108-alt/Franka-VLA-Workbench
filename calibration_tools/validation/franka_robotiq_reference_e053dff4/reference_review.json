@@ -1,0 +1,30 @@
+{
+  "reference_repository": "https://github.com/nickswalker/franka-robotiq-end-effectors",
+  "reference_revision": "e053dff4df3ebc2bed9b62ac255d30aaac18a29e",
+  "user_selected_mount": "robotiq-2f-85 (first README entry)",
+  "verified_repository_facts": {
+    "urdf_joint_count": 0,
+    "visual_origin_rpy_rad": "0 0 1.57",
+    "config_tcp_z_m": 0.1879,
+    "config_mass_kg": 0.91,
+    "mesh_up_axis": "Y_UP",
+    "mesh_contains_nested_transforms": true,
+    "mesh_parts_identified_as": "Defeatured 2F-85 PAD OPEN"
+  },
+  "source_sha256": {
+    "README.md": "d8fbe95494d0ac37bdd98baa5a98fca84fac0cc0dec8714ce79a1c1d2878dbfd",
+    "robotiq-2f-85/endeffector.urdf": "46d3be15f4e4a7189af3be0eb406fae6bf5713295b8a09b5dc12c71c70d48fa8",
+    "robotiq-2f-85/endeffector-config.json": "c5a2710f8247fcea45c03ef5b66b1ec030c8dc3943c7a4eb0108c1c1dc5a1700",
+    "robotiq-2f-85/mesh.dae": "91c4742ed8c644fe287b85d0f0d30fba49d30f58fdac3f64a9ac83cdbebfcb82"
+  },
+  "interpretation": [
+    "This is a static Franka Desk end-effector package, not a closed-gripper kinematic URDF.",
+    "Visual yaw applies to the bundled mesh frame, not directly to the independent official Robotiq URDF base frame.",
+    "The packaged 187.9 mm TCP is not the selected physical corner A or a measurement of current F_T_EE.",
+    "Adopt this as the requested installation reference; do not overwrite current controller TCP, mass or inertia."
+  ],
+  "prior_zero_yaw_11mm_estimate": "Superseded as an installation assumption; retain only as historical conditional arithmetic.",
+  "contact": "A: closed, tips up, observer-left outer front tip facing indicator-light side",
+  "calibration_ready": false,
+  "controller_settings_changed": false
+}

@@ -1,0 +1,18 @@
+camera_serial: '277805633947'
+width: 640
+height: 360
+rotate_deg: 0
+optical_frame: kinect_color_rotated_0
+K:
+- - 360.4573669433594
+  - 0
+  - 319.8333435058594
+- - 0
+  - 360.4573669433594
+  - 179.83334350585938
+- - 0
+  - 0
+  - 1
+distortion_model: kinect_factory
+distortion: []
+intrinsics_source: factory_pinhole_no_distortion_coefficients

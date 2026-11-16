@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<robot name="robotiq_2f_85">
+  <link name="root">
+
+    <visual name="visual">
+      <origin xyz="0 0 0" rpy="0 0 1.57"/>
+      <geometry>
+        <mesh filename="mesh.dae" scale="1 1 1"/>
+      </geometry>
+    </visual>
+  </link>
+</robot>

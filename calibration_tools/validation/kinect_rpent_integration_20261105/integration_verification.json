@@ -1,0 +1,16 @@
+{
+  "source_session": "/home/chiangkaishek/RPent/calibration_tools/sessions/d435i_touch_20261105_101306_782932/session.json",
+  "source_unchanged": true,
+  "quality_passed_new_thresholds": true,
+  "installed_yaml": "/home/chiangkaishek/RPent/robots/franka/config/calibration/kinect_v2_robot60_20261105.yaml",
+  "transform_direction": "camera color optical -> libfranka O base",
+  "units": "meters",
+  "camera_serial": "277805633947",
+  "stream_contract_checked_live": true,
+  "matrix_composition_checked": true,
+  "tests": "128 passed (tools, dual-Franka tools, native backend, camera calibration, config contracts); additional extension selection passed earlier",
+  "motion_sent": false,
+  "control_tcp_changed": false,
+  "runtime_restart": "No running native Env was restarted; new Env startup reads installed YAML",
+  "depth_available": false
+}

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="165mm" viewBox="0 0 210 165">
+<rect width="210" height="165" fill="white"/>
+<g transform="translate(15 15)" fill="black">
+<rect x="0" y="0" width="15" height="15"/>
+<rect x="30" y="0" width="15" height="15"/>
+<rect x="60" y="0" width="15" height="15"/>
+<rect x="90" y="0" width="15" height="15"/>
+<rect x="120" y="0" width="15" height="15"/>
+<rect x="150" y="0" width="15" height="15"/>
+<rect x="15" y="15" width="15" height="15"/>
+<rect x="45" y="15" width="15" height="15"/>
+<rect x="75" y="15" width="15" height="15"/>
+<rect x="105" y="15" width="15" height="15"/>
+<rect x="135" y="15" width="15" height="15"/>
+<rect x="165" y="15" width="15" height="15"/>
+<rect x="0" y="30" width="15" height="15"/>
+<rect x="30" y="30" width="15" height="15"/>
+<rect x="60" y="30" width="15" height="15"/>
+<rect x="90" y="30" width="15" height="15"/>
+<rect x="120" y="30" width="15" height="15"/>
+<rect x="150" y="30" width="15" height="15"/>
+<rect x="15" y="45" width="15" height="15"/>
+<rect x="45" y="45" width="15" height="15"/>
+<rect x="75" y="45" width="15" height="15"/>
+<rect x="105" y="45" width="15" height="15"/>
+<rect x="135" y="45" width="15" height="15"/>
+<rect x="165" y="45" width="15" height="15"/>
+<rect x="0" y="60" width="15" height="15"/>
+<rect x="30" y="60" width="15" height="15"/>
+<rect x="60" y="60" width="15" height="15"/>
+<rect x="90" y="60" width="15" height="15"/>
+<rect x="120" y="60" width="15" height="15"/>
+<rect x="150" y="60" width="15" height="15"/>
+<rect x="15" y="75" width="15" height="15"/>
+<rect x="45" y="75" width="15" height="15"/>
+<rect x="75" y="75" width="15" height="15"/>
+<rect x="105" y="75" width="15" height="15"/>
+<rect x="135" y="75" width="15" height="15"/>
+<rect x="165" y="75" width="15" height="15"/>
+<rect x="0" y="90" width="15" height="15"/>
+<rect x="30" y="90" width="15" height="15"/>
+<rect x="60" y="90" width="15" height="15"/>
+<rect x="90" y="90" width="15" height="15"/>
+<rect x="120" y="90" width="15" height="15"/>
+<rect x="150" y="90" width="15" height="15"/>
+<rect x="15" y="105" width="15" height="15"/>
+<rect x="45" y="105" width="15" height="15"/>
+<rect x="75" y="105" width="15" height="15"/>
+<rect x="105" y="105" width="15" height="15"/>
+<rect x="135" y="105" width="15" height="15"/>
+<rect x="165" y="105" width="15" height="15"/>
+<rect x="0" y="120" width="15" height="15"/>
+<rect x="30" y="120" width="15" height="15"/>
+<rect x="60" y="120" width="15" height="15"/>
+<rect x="90" y="120" width="15" height="15"/>
+<rect x="120" y="120" width="15" height="15"/>
+<rect x="150" y="120" width="15" height="15"/>
+</g>
+</svg>

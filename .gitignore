@@ -11,6 +11,10 @@ logs/
 /rlinf/
 /rlinf.egg-info/
 
+# Source checkouts and physical demonstration data used by Franka VR collection.
+/third_party/
+/data/
+
 /memory/
 /resources/
 
@@ -25,5 +29,18 @@ build/
 .venv/
 /.codex-rpent-live/
 
+# Private Franka planner credentials.
+/robots/franka/config/planner.local.yaml
+
 # Standalone calibration environment.
 .venv-calibration/
+# Local model checkpoints and packaged inference stations.
+/rlinf-pi05-libero-130-fullshot-sft/
+/local_inference/
+
+# Ad-hoc process output.
+/nohup.out
+
+
+# Local backup copies.
+*.bak-*

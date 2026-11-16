@@ -1,0 +1,52 @@
+robot_ip: 172.16.0.60
+arm: single
+parameters:
+  eye_on_hand: false
+  robot_base_frame: franka_base_O
+  robot_effector_frame: franka_ee_O_T_EE
+  tracking_base_frame: kinect_color_rotated_0
+  tracking_marker_frame: checkerboard
+transformation:
+  x: 0.4443098019076435
+  y: -0.5670540312139923
+  z: 0.39652375283883823
+  qx: -0.00043103554853490545
+  qy: 0.7872447728831587
+  qz: 0.6165502374300951
+  qw: -0.010549241744938178
+camera_contract:
+  serial: '277805633947'
+  width: 640
+  height: 360
+  K:
+  - - 360.4573669433594
+    - 0
+    - 319.8333435058594
+  - - 0
+    - 360.4573669433594
+    - 179.83334350585938
+  - - 0
+    - 0
+    - 1
+  distortion_model: kinect_factory
+  distortion: []
+  rotate_deg: 0
+  optical_frame: kinect_color_rotated_0
+  intrinsics_pixel_transform: flip_y
+provenance:
+  method: wrist_mounted_red_light_joint_optimization
+  report: calibration_tools/validation/kinect_gripper_light_20261115/result.json
+  fit_rms_px: 0.4106235904554441
+  fit_max_px: 0.7807703462357857
+  validation_rms_px: 0.9958318576354995
+  validation_max_px: 1.7580588795984358
+  counts:
+    fit: 8
+    validation: 4
+  intrinsics_pixel_transform: flip_y
+  p_ee_light_m:
+  - 0.03491793123612822
+  - 0.001874214232723446
+  - -0.15639665845153336
+  convention: T_A_B maps B to A; camera coordinates use the Kinect factory intrinsic
+    pixel frame; displayed image rows are flip_y.

@@ -1,0 +1,144 @@
+{
+  "schema": "rpent.robotiq_closed_tip_candidates.v1",
+  "status": "nominal_urdf_candidates_not_physical_calibration",
+  "hardware_motion_sent": false,
+  "closed_driver_joint": "robotiq_85_left_knuckle_joint",
+  "closed_driver_angle_rad": 0.7929,
+  "physical_closure_verified": false,
+  "selected_candidate": null,
+  "ee_conversion_available": false,
+  "mount_inputs": null,
+  "source_sha256": {
+    "/home/chiangkaishek/robotiq_ws/src/ros/grippers/robotiq_description/urdf/robotiq_2f_85_macro.urdf.xacro": "bfa97d612cf0df29079ab1d0bdcb5f6a8d14fc1563230eb2758008d8a12dc36b",
+    "/home/chiangkaishek/robotiq_ws/src/ros/grippers/robotiq_description/meshes/visual/2f_85/left_finger_tip.dae": "785ec7a83b4fc6357c211a39bb117833b1cfd4e9bccbef2efc7f35aeb2fdb92e",
+    "/home/chiangkaishek/robotiq_ws/src/ros/grippers/robotiq_description/meshes/visual/2f_85/right_finger_tip.dae": "568371d25ddbcee8e432c0610bdcc7afcd1393d48d973eed92168e353eb4edf5"
+  },
+  "candidates": [
+    {
+      "id": "left_v1100",
+      "link": "robotiq_85_left_finger_tip_link",
+      "vertex_index": 1100,
+      "p_link_m": [
+        -0.0208711,
+        0.006199955,
+        0.05101543
+      ],
+      "p_gripper_base_m": [
+        0.0048732842105853845,
+        0.006199955,
+        0.1628632026597699
+      ]
+    },
+    {
+      "id": "left_v1148",
+      "link": "robotiq_85_left_finger_tip_link",
+      "vertex_index": 1148,
+      "p_link_m": [
+        -0.0208711,
+        -0.007799983,
+        0.05101543
+      ],
+      "p_gripper_base_m": [
+        0.0048732842105853845,
+        -0.007799983,
+        0.1628632026597699
+      ]
+    },
+    {
+      "id": "left_v1299",
+      "link": "robotiq_85_left_finger_tip_link",
+      "vertex_index": 1299,
+      "p_link_m": [
+        -0.0252586,
+        -0.007799983,
+        0.05101543
+      ],
+      "p_gripper_base_m": [
+        0.000485784210585382,
+        -0.007799983,
+        0.1628632026597699
+      ]
+    },
+    {
+      "id": "left_v1306",
+      "link": "robotiq_85_left_finger_tip_link",
+      "vertex_index": 1306,
+      "p_link_m": [
+        -0.0252586,
+        0.006199955,
+        0.05101543
+      ],
+      "p_gripper_base_m": [
+        0.000485784210585382,
+        0.006199955,
+        0.1628632026597699
+      ]
+    },
+    {
+      "id": "right_v1100",
+      "link": "robotiq_85_right_finger_tip_link",
+      "vertex_index": 1100,
+      "p_link_m": [
+        0.0208711,
+        -0.006949961,
+        0.05101543
+      ],
+      "p_gripper_base_m": [
+        -0.0048732842105853845,
+        -0.006949961,
+        0.1628632026597699
+      ]
+    },
+    {
+      "id": "right_v1148",
+      "link": "robotiq_85_right_finger_tip_link",
+      "vertex_index": 1148,
+      "p_link_m": [
+        0.0208711,
+        0.007049977,
+        0.05101543
+      ],
+      "p_gripper_base_m": [
+        -0.0048732842105853845,
+        0.007049977,
+        0.1628632026597699
+      ]
+    },
+    {
+      "id": "right_v1299",
+      "link": "robotiq_85_right_finger_tip_link",
+      "vertex_index": 1299,
+      "p_link_m": [
+        0.0252586,
+        0.007049977,
+        0.05101543
+      ],
+      "p_gripper_base_m": [
+        -0.000485784210585382,
+        0.007049977,
+        0.1628632026597699
+      ]
+    },
+    {
+      "id": "right_v1306",
+      "link": "robotiq_85_right_finger_tip_link",
+      "vertex_index": 1306,
+      "p_link_m": [
+        0.0252586,
+        -0.006949961,
+        0.05101543
+      ],
+      "p_gripper_base_m": [
+        -0.000485784210585382,
+        -0.006949961,
+        0.1628632026597699
+      ]
+    }
+  ],
+  "constraints": [
+    "Photo-to-model corner identity must be confirmed.",
+    "Model closed angle is not a measured hardware joint angle.",
+    "EE conversion needs the actual flange-to-gripper mounting transform.",
+    "Do not install any candidate as a controller TCP without validation."
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "status": "nominal_model_estimate_requires_physical_validation",
+  "contact": "A: fully closed; tips up; observer-left outer front corner viewed from LED face",
+  "reference_mount": "nickswalker/franka-robotiq-end-effectors/robotiq-2f-85",
+  "reference_revision": "e053dff4df3ebc2bed9b62ac255d30aaac18a29e",
+  "coordinate_interpretation": "Native assembly node coordinates composed with supplied URDF visual origin; no extra asset-up-axis rotation. Physical long axis matches reference TCP +Z.",
+  "led_identification": "Inferred from blue circular component geometry/material at lower front; not a semantic LED label",
+  "led_centroid_assembly_m": [
+    5.104026927722156e-14,
+    -0.03695334162912383,
+    0.012757999943481018
+  ],
+  "led_centroid_official_base_m": [
+    -1.0131807291886913e-05,
+    0.03695074756917923,
+    0.004992601773547494
+  ],
+  "registration_trials": [
+    {
+      "initial_yaw_rad": 0,
+      "vertex_distance_median_mm": 1.6339950672558219,
+      "vertex_distance_p95_mm": 11.824443126066877,
+      "fraction_within_0_1mm": 0.30875418574455
+    },
+    {
+      "initial_yaw_rad": 1.5707963267948966,
+      "vertex_distance_median_mm": 4.906860001049351,
+      "vertex_distance_p95_mm": 10.99622479311475,
+      "fraction_within_0_1mm": 0.00013667737306088978
+    },
+    {
+      "initial_yaw_rad": 3.141592653589793,
+      "vertex_distance_median_mm": 0.009335301822465603,
+      "vertex_distance_p95_mm": 0.3253199446248393,
+      "fraction_within_0_1mm": 0.8510900020501606
+    },
+    {
+      "initial_yaw_rad": -1.5707963267948966,
+      "vertex_distance_median_mm": 4.688245561343976,
+      "vertex_distance_p95_mm": 10.956487556762006,
+      "fraction_within_0_1mm": 0.00027335474612177955
+    }
+  ],
+  "selected_registration": {
+    "initial_yaw_rad": 3.141592653589793,
+    "vertex_distance_median_mm": 0.009335301822465603,
+    "vertex_distance_p95_mm": 0.3253199446248393,
+    "fraction_within_0_1mm": 0.8510900020501606
+  },
+  "T_assembly_official_gripper_base": [
+    [
+      -0.9999999941066775,
+      -0.00010842894165864484,
+      5.459998591386349e-06,
+      -6.152536327365711e-06
+    ],
+    [
+      0.0001084292968051823,
+      -0.9999999920033898,
+      6.508692808065152e-05,
+      -2.9182099531460173e-06
+    ],
+    [
+      5.452941240766258e-06,
+      6.50875197194818e-05,
+      0.9999999978669392,
+      0.007762993203320138
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_flange_gripper_base": [
+    [
+      -0.0009047559684660134,
+      0.9999995885903646,
+      -6.508255950093976e-05,
+      2.913309598858303e-06
+    ],
+    [
+      -0.9999995906933689,
+      -0.0009047556116446845,
+      5.511827319544815e-06,
+      -6.154858225125524e-06
+    ],
+    [
+      5.452941240766258e-06,
+      6.50875197194818e-05,
+      0.9999999978669392,
+      0.007762993203320138
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_flange_ee_saved": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.17399999499320984
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "candidate": {
+    "id": "right_v1148",
+    "link": "robotiq_85_right_finger_tip_link",
+    "vertex_index": 1148,
+    "p_link_m": [
+      0.0208711,
+      0.007049977,
+      0.05101543
+    ],
+    "p_gripper_base_m": [
+      -0.0048732842105853845,
+      0.007049977,
+      0.1628632026597699
+    ],
+    "p_ee_m": [
+      0.007046696988068331,
+      0.004861646525289769,
+      -0.003373367185732362
+    ]
+  },
+  "p_flange_tip_m": [
+    0.007046696988068331,
+    0.004861646525289769,
+    0.17062662780747748
+  ],
+  "p_ee_tip_m": [
+    0.007046696988068331,
+    0.004861646525289769,
+    -0.003373367185732362
+  ],
+  "closed_driver_angle_rad": 0.7929,
+  "source_sha256": {
+    "/home/chiangkaishek/robotiq_ws/src/ros/grippers/robotiq_description/urdf/robotiq_2f_85_macro.urdf.xacro": "bfa97d612cf0df29079ab1d0bdcb5f6a8d14fc1563230eb2758008d8a12dc36b",
+    "/home/chiangkaishek/robotiq_ws/src/ros/grippers/robotiq_description/meshes/visual/2f_85/left_finger_tip.dae": "785ec7a83b4fc6357c211a39bb117833b1cfd4e9bccbef2efc7f35aeb2fdb92e",
+    "/home/chiangkaishek/robotiq_ws/src/ros/grippers/robotiq_description/meshes/visual/2f_85/right_finger_tip.dae": "568371d25ddbcee8e432c0610bdcc7afcd1393d48d973eed92168e353eb4edf5",
+    "/home/chiangkaishek/robotiq_ws/src/ros/grippers/robotiq_description/meshes/visual/2f_85/robotiq_base.dae": "761a79d586a48d367d60f146ca77ef7d2821ad790f7b1b1c93b061ac59799267",
+    "/home/chiangkaishek/RPent/calibration_tools/validation/franka_robotiq_reference_e053dff4/endeffector.urdf": "46d3be15f4e4a7189af3be0eb406fae6bf5713295b8a09b5dc12c71c70d48fa8",
+    "/home/chiangkaishek/RPent/pi05_control/config/tools/backups/robot60_franka_hand_20261102_171226/fci_state_after.json": "6a7807e77f3c09e0a59a883765a01205bc867a25e057ea07c6207be466b45a3f",
+    "/home/chiangkaishek/RPent/calibration_tools/validation/franka_robotiq_reference_e053dff4/mesh.dae": "91c4742ed8c644fe287b85d0f0d30fba49d30f58fdac3f64a9ac83cdbebfcb82"
+  },
+  "limitations": [
+    "URDF/mesh estimate, not an empirical contact calibration.",
+    "Uses saved 174 mm EE state; reject use if actual F_T_EE differs.",
+    "Requires actual installation to match user-selected first reference package.",
+    "Mesh registration residuals measure model agreement, not physical TCP accuracy.",
+    "Physical full closure has not been measured in this calculation."
+  ],
+  "controller_tcp_changed": false,
+  "motion_sent": false,
+  "physical_validation_passed": false,
+  "mesh_asset_path": "/home/chiangkaishek/RPent/calibration_tools/validation/franka_robotiq_reference_e053dff4/mesh.dae"
+}

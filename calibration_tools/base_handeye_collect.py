@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Stationary hand-eye acquisition with explicit per-session configuration."""
+"""Stationary ChArUco or checkerboard hand-eye acquisition."""
 
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from camera_geometry import CameraGeometry
 from common import (
     Record,
     check_camera,
@@ -60,32 +61,56 @@ class CaptureConfig:
     square_m: float = 0.025
     marker_m: float = 0.018
     dictionary: str = "DICT_4X4_100"
+    calibration_mode: str = "eye_to_hand"
+    board_type: str = "charuco"
 
     def __post_init__(self) -> None:
         """Reject invalid geometry and missing device configuration."""
         check_opencv()
-        if self.arm not in ("left", "right"):
-            raise ValueError("Arm must be left or right")
+        if self.arm not in ("left", "right", "single"):
+            raise ValueError("Arm must be left, right, or single")
+        if self.calibration_mode not in ("eye_to_hand", "eye_in_hand"):
+            raise ValueError("Unknown calibration mode")
         if not self.camera_serial or not self.reader_command:
             raise ValueError("Camera serial and robot reader command are required")
-        if (
-            min(self.squares_x, self.squares_y) < 3
-            or not 0 < self.marker_m < self.square_m
+        if self.board_type not in ("charuco", "checkerboard"):
+            raise ValueError("Unknown board type")
+        if min(self.squares_x, self.squares_y) < 3 or not (
+            np.isfinite(self.square_m) and self.square_m > 0
         ):
+            raise ValueError("Board requires at least 3 x 3 squares and square_m > 0")
+        if self.board_type == "charuco" and not 0 < self.marker_m < self.square_m:
             raise ValueError(
                 "Board requires at least 3 x 3 squares and 0 < marker_m < square_m"
             )
         if (self.squares_x - 1) * (self.squares_y - 1) < 15:
             raise ValueError("Board must provide at least 15 internal corners")
-        if not hasattr(cv2.aruco, self.dictionary):
+        if (
+            self.board_type == "checkerboard"
+            and self.squares_x % 2 == self.squares_y % 2
+        ):
+            raise ValueError(
+                "Checkerboard needs one even and one odd square count to disambiguate orientation"
+            )
+        if self.board_type == "charuco" and not hasattr(cv2.aruco, self.dictionary):
             raise ValueError(f"Unknown ArUco dictionary: {self.dictionary}")
 
     @property
     def board_metadata(self) -> Record:
         """Serializable board geometry in meters."""
-        return {
+        metadata = {
+            "type": self.board_type,
             "squares": [self.squares_x, self.squares_y],
             "square_m": self.square_m,
+        }
+        if self.board_type == "checkerboard":
+            return {
+                **metadata,
+                "inner_corners": [self.squares_x - 1, self.squares_y - 1],
+                "origin": "first inner corner with black outer diagonal square",
+            }
+        return {
+            **metadata,
             "marker_m": self.marker_m,
             "dictionary": self.dictionary,
             "legacy": False,
@@ -105,13 +130,92 @@ class Collector:
         self.next_index = 1
         self.last: Record = {}
         self.lock = threading.Lock()
+        if config.board_type == "checkerboard":
+            return
+        dictionary = cv2.aruco.getPredefinedDictionary(
+            getattr(cv2.aruco, config.dictionary)
+        )
         self.board = cv2.aruco.CharucoBoard(
             (config.squares_x, config.squares_y),
             config.square_m,
             config.marker_m,
-            cv2.aruco.getPredefinedDictionary(getattr(cv2.aruco, config.dictionary)),
+            dictionary,
         )
         self.board.setLegacyPattern(False)
+
+    def detect_points(
+        self,
+        image: np.ndarray,
+        K: np.ndarray | None = None,
+        dist: np.ndarray | None = None,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
+        """Return board/image correspondences and annotations for the selected board."""
+        if self.config.board_type == "checkerboard":
+            return self.detect_checkerboard(image)
+        params = cv2.aruco.CharucoParameters()
+        if K is not None:
+            params.cameraMatrix, params.distCoeffs = K, dist
+        cc, ci, _, mi = cv2.aruco.CharucoDetector(self.board, params).detectBoard(image)
+        if ci is None or len(ci) < 15 or self.board.checkCharucoCornersCollinear(ci):
+            raise ValueError("Need at least 15 non-collinear ChArUco corners")
+        obj, img = self.board.matchImagePoints(cc, ci)
+        cv2.aruco.drawDetectedCornersCharuco(image, cc, ci)
+        return obj, img, ci.flatten(), cc.reshape(-1, 2), 0 if mi is None else len(mi)
+
+    def detect_checkerboard(
+        self, image: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
+        """Detect all inner corners with a color-anchored, repeatable board origin."""
+        nx, ny = self.config.squares_x - 1, self.config.squares_y - 1
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        found, corners = cv2.findChessboardCorners(
+            gray,
+            (nx, ny),
+            cv2.CALIB_CB_ADAPTIVE_THRESH | cv2.CALIB_CB_NORMALIZE_IMAGE,
+        )
+        if found:
+            corners = cv2.cornerSubPix(
+                gray,
+                corners,
+                (5, 5),
+                (-1, -1),
+                (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_MAX_ITER, 40, 0.001),
+            )
+        else:
+            found, corners = cv2.findChessboardCornersSB(
+                gray,
+                (nx, ny),
+                cv2.CALIB_CB_NORMALIZE_IMAGE
+                | cv2.CALIB_CB_EXHAUSTIVE
+                | cv2.CALIB_CB_ACCURACY,
+            )
+        if not found or corners is None or len(corners) != nx * ny:
+            raise ValueError(f"Need the full {nx} x {ny} inner-corner checkerboard")
+        grid = np.mgrid[0:nx, 0:ny].T.reshape(-1, 2).astype(np.float32)
+        homography, _ = cv2.findHomography(grid, corners.reshape(-1, 2))
+        if homography is None:
+            raise ValueError("Cannot determine checkerboard orientation")
+        # With mixed even/odd square counts, a 180-degree reversal swaps these
+        # colors. Anchor to black so target2cam uses the same board in every view.
+        centers = cv2.perspectiveTransform(
+            np.array([[[-0.5, -0.5], [0.5, -0.5]]], dtype=np.float32),
+            homography,
+        ).reshape(2, 2)
+        levels = []
+        for x, y in centers:
+            if not (2 <= x < gray.shape[1] - 2 and 2 <= y < gray.shape[0] - 2):
+                raise ValueError("Keep the entire checkerboard and its border visible")
+            levels.append(
+                float(cv2.getRectSubPix(gray, (5, 5), (float(x), float(y))).mean())
+            )
+        if abs(levels[0] - levels[1]) < 30:
+            raise ValueError("Checkerboard orientation contrast too low; avoid glare")
+        if levels[0] > levels[1]:
+            corners = corners[::-1].copy()
+        obj = np.zeros((nx * ny, 1, 3), np.float32)
+        obj[:, 0, :2] = grid * self.config.square_m
+        cv2.drawChessboardCorners(image, (nx, ny), corners, True)
+        return obj, corners, np.arange(nx * ny), corners.reshape(-1, 2), 0
 
     def delete_sample(self, index: int) -> Record:
         """Exclude a selected sample, preserving its files for manual recovery."""
@@ -193,30 +297,27 @@ class Collector:
             raise ValueError(
                 "Image decoding failed or dimensions do not match metadata"
             )
-        K = np.array(camera["K"], dtype=float)
-        dist = np.array(camera["distortion"], dtype=float)
-        if np.any(dist != 0) and camera["distortion_model"] not in [
-            "distortion.brown_conrady"
-        ]:
-            raise ValueError(
-                "Unsupported nonzero distortion: "
-                f"model={camera['distortion_model']}, coefficients={dist.tolist()}. "
-                "Convert to an OpenCV-compatible model before sampling."
-            )
-        params = cv2.aruco.CharucoParameters()
-        params.cameraMatrix, params.distCoeffs = K, dist
-        cc, ci, mc, mi = cv2.aruco.CharucoDetector(self.board, params).detectBoard(im)
-        n = 0 if ci is None else len(ci)
-        if n < 15 or self.board.checkCharucoCornersCollinear(ci):
-            raise ValueError(f"有效角点不足或共线：{n}，建议调整板角度和照明")
-        obj, img = self.board.matchImagePoints(cc, ci)
-        ok, rv, tv = cv2.solvePnP(obj, img, K, dist)
+        geometry = CameraGeometry(camera)
+        # ChArUco refinement cannot consume inverse Brown-Conrady coefficients.
+        obj, img, point_ids, points_px, marker_count = self.detect_points(
+            im,
+            None
+            if geometry.inverse or geometry.pixel_transform != "identity"
+            else geometry.K,
+            None
+            if geometry.inverse or geometry.pixel_transform != "identity"
+            else geometry.dist,
+        )
+        n = len(img)
+        ok, rv, tv = cv2.solvePnP(
+            obj, geometry.pnp_points(img), geometry.K, geometry.pnp_dist
+        )
         if not ok:
             raise ValueError("PnP 求解失败")
         rot = cv2.Rodrigues(rv)[0]
         if np.min((obj.reshape(-1, 3) @ rot.T + tv.reshape(3))[:, 2]) <= 0:
             raise ValueError("PnP 棋盘位于相机后方")
-        proj = cv2.projectPoints(obj, rv, tv, K, dist)[0]
+        proj = geometry.project(obj, rv, tv)
         rms = float(
             np.sqrt(
                 np.mean(np.sum((proj.reshape(-1, 2) - img.reshape(-1, 2)) ** 2, axis=1))
@@ -237,11 +338,11 @@ class Collector:
             self.pose_key: a.tolist(),
             "T_camera_board": t.tolist(),
             "arm": self.config.arm,
-            "calibration_mode": "eye_to_hand",
-            "charuco_ids": ci.flatten().tolist(),
-            "charuco_corners_px": cc.reshape(-1, 2).tolist(),
+            "calibration_mode": self.config.calibration_mode,
+            "point_ids": point_ids.tolist(),
+            "points_px": points_px.tolist(),
             "corners": n,
-            "markers": 0 if mi is None else len(mi),
+            "markers": marker_count,
             "reprojection_rms_px": rms,
             "drift_m": drift_m,
             "drift_rad": drift_rad,
@@ -254,8 +355,7 @@ class Collector:
         temporary = Path(tempfile.mkdtemp(prefix=".sample_", dir=self.root))
         try:
             (temporary / "color.png").write_bytes(png)
-            cv2.aruco.drawDetectedCornersCharuco(im, cc, ci)
-            cv2.drawFrameAxes(im, K, dist, rv, tv, 0.05)
+            geometry.draw_axes(im, rv, tv, 0.05)
             if not cv2.imwrite(str(temporary / "annotated.png"), im):
                 raise OSError("Failed to write annotated image")
             write_json(temporary / "sample.json", record)
@@ -308,11 +408,18 @@ class Collector:
         )
         if image is None:
             raise ValueError("Camera image cannot be decoded")
-        corners, identifiers, _, _ = cv2.aruco.CharucoDetector(self.board).detectBoard(
-            image
-        )
-        if identifiers is not None:
-            cv2.aruco.drawDetectedCornersCharuco(image, corners, identifiers)
+        try:
+            self.detect_points(image)
+        except ValueError as error:
+            cv2.putText(
+                image,
+                str(error),
+                (10, 25),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                (0, 0, 255),
+                1,
+            )
         ok, encoded = cv2.imencode(".jpg", image)
         if not ok:
             raise ValueError("Preview cannot be encoded")
@@ -327,19 +434,30 @@ def make_handler(collector: Collector) -> type[BaseHTTPRequestHandler]:
 
         def reply(self, code: int, body: bytes, kind: str = "application/json") -> None:
             """Send an uncached response with an explicit body size."""
-            self.send_response(code)
-            self.send_header("Content-Type", kind)
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.send_response(code)
+                self.send_header("Content-Type", kind)
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except (BrokenPipeError, ConnectionResetError):
+                # A closed browser request cannot receive an error response either.
+                self.close_connection = True
+                LOGGER.debug("Client disconnected while receiving %s", self.path)
 
         def do_GET(self) -> None:
             """Serve the session page, status, or camera preview."""
             if self.path == "/":
+                page = Path(__file__).with_suffix(".html").read_bytes()
+                fixture_instruction = (
+                    b"Fix the wrist camera rigidly; secure the checkerboard flat on the table."
+                    if collector.config.calibration_mode == "eye_in_hand"
+                    else b"Fix the checkerboard to the end effector and the camera to its stationary mount."
+                )
                 self.reply(
                     200,
-                    Path(__file__).with_suffix(".html").read_bytes(),
+                    page.replace(b"{{FIXTURE_INSTRUCTION}}", fixture_instruction),
                     "text/html; charset=utf-8",
                 )
             elif self.path == "/status":
@@ -362,9 +480,11 @@ def make_handler(collector: Collector) -> type[BaseHTTPRequestHandler]:
                 self.reply(200, data, "image/png")
             elif self.path.startswith("/frame.jpg"):
                 try:
-                    self.reply(200, collector.preview(), "image/jpeg")
+                    frame = collector.preview()
                 except (ValueError, OSError, cv2.error, KeyError) as error:
                     self.reply(503, json.dumps({"error": str(error)}).encode())
+                else:
+                    self.reply(200, frame, "image/jpeg")
             else:
                 self.send_error(404)
 
@@ -407,8 +527,8 @@ def make_handler(collector: Collector) -> type[BaseHTTPRequestHandler]:
 
 
 def add_arguments(parser: argparse.ArgumentParser) -> None:
-    """Add the device and board options for fixed-camera acquisition."""
-    parser.add_argument("--arm", choices=("left", "right"), required=True)
+    """Add device, calibration mode, and calibration board options."""
+    parser.add_argument("--arm", choices=("left", "right", "single"), required=True)
     parser.add_argument("--camera-serial", required=True)
     parser.add_argument("--camera-url", required=True, help="Raw camera JSON endpoint")
     parser.add_argument(
@@ -422,15 +542,46 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--port", type=int, default=8767)
-    parser.add_argument("--squares-x", type=int, default=6)
-    parser.add_argument("--squares-y", type=int, default=8)
-    parser.add_argument("--square-m", type=float, default=0.025)
+    parser.add_argument(
+        "--profile",
+        choices=("d405",),
+        help="D405 wrist preset: eye_in_hand, 8 x 11 checker squares, 29 mm per square",
+    )
+    parser.add_argument(
+        "--squares-x", type=int, help="Number of squares, not inner corners, along X"
+    )
+    parser.add_argument("--board", choices=("charuco", "checkerboard"))
+    parser.add_argument(
+        "--squares-y", type=int, help="Number of squares, not inner corners, along Y"
+    )
+    parser.add_argument("--square-m", type=float, help="Physical square side in meters")
     parser.add_argument("--marker-m", type=float, default=0.018)
     parser.add_argument("--dictionary", default="DICT_4X4_100")
+    parser.add_argument("--mode", choices=("eye_to_hand", "eye_in_hand"))
 
 
 def build_config(args: argparse.Namespace) -> CaptureConfig:
-    """Construct a reader command, quoting remote shell arguments explicitly."""
+    """Resolve board presets and construct an explicitly quoted reader command."""
+    # Explicit board/mode options override the preset; device selection stays explicit.
+    defaults = {
+        "squares_x": 6,
+        "squares_y": 8,
+        "square_m": 0.025,
+        "mode": "eye_to_hand",
+        "board": "charuco",
+    }
+    if args.profile == "d405":
+        defaults.update(
+            squares_x=8,
+            squares_y=11,
+            square_m=0.029,
+            mode="eye_in_hand",
+            board="checkerboard",
+        )
+    options = {
+        key: default if getattr(args, key) is None else getattr(args, key)
+        for key, default in defaults.items()
+    }
     command = [args.reader, args.robot_ip]
     if args.library_dir:
         command = ["env", f"LD_LIBRARY_PATH={args.library_dir}", *command]
@@ -451,11 +602,13 @@ def build_config(args: argparse.Namespace) -> CaptureConfig:
         args.camera_serial,
         args.camera_url,
         tuple(command),
-        args.squares_x,
-        args.squares_y,
-        args.square_m,
+        options["squares_x"],
+        options["squares_y"],
+        options["square_m"],
         args.marker_m,
         args.dictionary,
+        options["mode"],
+        options["board"],
     )
 
 
@@ -478,7 +631,8 @@ def main() -> None:
     args = parser.parse_args()
     config = build_config(args)
     root = args.output or Path(__file__).resolve().parent / "sessions" / (
-        datetime.now().strftime("%Y%m%d_%H%M%S_%f") + f"_{config.arm}_eye_to_hand"
+        datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+        + f"_{config.arm}_{config.calibration_mode}"
     )
     if root.exists():
         parser.error("Output directory already exists; use a new session directory")

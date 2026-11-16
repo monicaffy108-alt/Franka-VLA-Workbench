@@ -4,3 +4,9 @@ __pycache__/
 build/
 sessions/
 exports/
+
+# Generated calibration artifacts; retain compact JSON/YAML/Markdown reports.
+boards/checkerboard_12x9_15mm.png
+validation/**/*.png
+validation/**/*.log
+validation/**/*.dae

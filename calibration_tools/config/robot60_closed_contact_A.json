@@ -1,0 +1,40 @@
+{
+  "schema": "rpent.contact_tip.v1",
+  "name": "Robotiq 2F-85 closed contact A, robot 172.16.0.60",
+  "p_ee_tip_m": [
+    0.007046696988068331,
+    0.004861646525289769,
+    -0.003373367185732362
+  ],
+  "F_T_EE": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.17399999499320984
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "contact": "Facing LED, tips up: observer-left outer front corner A",
+  "required_gripper_state": "fully_closed",
+  "confirmation": "User confirmed model calculation on 2026-11-02; not an independently measured pivot calibration.",
+  "source": "robotiq_contact_A_model_result_20261102.json",
+  "reference_revision": "e053dff4df3ebc2bed9b62ac255d30aaac18a29e"
+}

@@ -1,0 +1,45 @@
+{
+  "initial_error": "503 no fresh Kinect frame",
+  "old_camera_processes": [
+    16298,
+    16849
+  ],
+  "cleanup": "SIGTERM timed out; SIGKILL limited to two verified Kinect camera processes",
+  "root_cause_evidence": "Old rotated camera process was blocked in futex wait and retained a USB fd; active service also held same USB fd. Exact USB failure trigger not proven.",
+  "fix": "One serial flock, listener bind before opening device, bounded client HTTP IO",
+  "camera": {
+    "serial": "277805633947",
+    "host_received_s": 1793844576.9849584,
+    "frame_number": 41240,
+    "camera_timestamp_ms": 1377494.625,
+    "timestamp_domain": "kinect_v2",
+    "rotate_deg": 0,
+    "optical_frame": "kinect_color_rotated_0",
+    "intrinsics_source": "factory_pinhole_no_distortion_coefficients",
+    "width": 640,
+    "height": 360,
+    "K": [
+      [
+        360.4573669433594,
+        0,
+        319.8333435058594
+      ],
+      [
+        0,
+        360.4573669433594,
+        179.83334350585938
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "distortion_model": "kinect_factory",
+    "distortion": []
+  },
+  "frame_age_s": 0.08596324920654297,
+  "web_preview_verified": "HTTP 200 image/jpeg",
+  "robot_or_gripper_commands_sent": false,
+  "calibration_data_changed": false
+}

@@ -1,0 +1,15 @@
+{
+  "dictionary": "DICT_4X4_100",
+  "squares": [
+    6,
+    8
+  ],
+  "square_m": 0.025,
+  "marker_m": 0.018,
+  "paper": "A4 portrait",
+  "board_size_mm": [
+    150,
+    200
+  ],
+  "print_instruction": "Print the SVG at actual size / 100%; disable fit-to-page."
+}

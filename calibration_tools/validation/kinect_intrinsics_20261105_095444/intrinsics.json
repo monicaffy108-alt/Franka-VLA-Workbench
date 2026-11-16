@@ -1,0 +1,48 @@
+{
+  "read_at": "2026-11-05T09:54:44.005577+08:00",
+  "source_endpoint": "http://127.0.0.1:8766/raw/base",
+  "camera": {
+    "serial": "277805633947",
+    "host_received_s": 1793843683.7926056,
+    "frame_number": 15875,
+    "camera_timestamp_ms": 531465.25,
+    "timestamp_domain": "kinect_v2",
+    "rotate_deg": 0,
+    "optical_frame": "kinect_color_rotated_0",
+    "intrinsics_source": "factory_pinhole_no_distortion_coefficients",
+    "width": 640,
+    "height": 360,
+    "K": [
+      [
+        360.4573669433594,
+        0,
+        319.8333435058594
+      ],
+      [
+        0,
+        360.4573669433594,
+        179.83334350585938
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "distortion_model": "kinect_factory",
+    "distortion": []
+  },
+  "verification": {
+    "fresh_frames": 3,
+    "frame_numbers": [
+      15868,
+      15872,
+      15875
+    ],
+    "same_intrinsics_across_frames": true,
+    "projection_smoke_passed": true
+  },
+  "distortion_note": "SDK/service supplies no RGB distortion coefficients. Empty coefficients are not a measured zero-distortion calibration. Current PnP assumes pinhole geometry.",
+  "native_intrinsics_note": "K below belongs to the actual 640x360 unrotated output, not native 1920x1080.",
+  "hardware_commands": "read HTTP frames only; no arm/gripper commands, no camera service restart"
+}

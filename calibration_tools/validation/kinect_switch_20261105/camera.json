@@ -1,0 +1,31 @@
+{
+  "serial": "277805633947",
+  "host_received_s": 1793843208.7216399,
+  "frame_number": 4544,
+  "camera_timestamp_ms": 152687.875,
+  "timestamp_domain": "kinect_v2",
+  "rotate_deg": 270,
+  "optical_frame": "kinect_color_rotated_270",
+  "intrinsics_source": "factory_pinhole_no_distortion_coefficients",
+  "width": 360,
+  "height": 640,
+  "K": [
+    [
+      360.4573669433594,
+      0,
+      179.83334350585938
+    ],
+    [
+      0,
+      360.4573669433594,
+      319.8333435058594
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "distortion_model": "kinect_factory",
+  "distortion": []
+}

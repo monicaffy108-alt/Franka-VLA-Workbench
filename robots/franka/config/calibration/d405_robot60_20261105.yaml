@@ -1,0 +1,90 @@
+robot_ip: 172.16.0.60
+arm: single
+parameters:
+  eye_on_hand: true
+  robot_base_frame: franka_base_O
+  robot_effector_frame: franka_ee_O_T_EE
+  tracking_base_frame: wrist_color_optical_frame
+  tracking_marker_frame: checkerboard
+transformation:
+  x: 0.06276125421123951
+  y: -0.007611846387359548
+  z: -0.0880473667349423
+  qx: -0.1830855659085454
+  qy: -0.1829399467168547
+  qz: 0.6827406803243148
+  qw: 0.683284578255264
+expected_F_T_EE:
+- - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+- - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+- - 0.0
+  - 0.0
+  - 1.0
+  - 0.17399999499320984
+- - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+camera_contract:
+  serial: '262422273537'
+  width: 640
+  height: 480
+  K:
+  - - 393.24334716796875
+    - 0.0
+    - 309.0881652832031
+  - - 0.0
+    - 392.2776794433594
+    - 245.59803771972656
+  - - 0.0
+    - 0.0
+    - 1.0
+  distortion_model: distortion.inverse_brown_conrady
+  distortion:
+  - -0.05183315649628639
+  - 0.05074097216129303
+  - 7.436463056325028e-05
+  - -0.0003112111589871347
+  - -0.0157643873244524
+  rotate_deg: 0
+  optical_frame: wrist_color_optical_frame
+provenance:
+  method: verified CAD rotation with four-pose fixed-red-point translation refinement
+  validation: calibration_tools/validation/d405_fixed_red_point_20261115/four_pose_review.json
+  fixed_point_base_m:
+  - 0.3
+  - 0.0
+  - 0.0
+  sample_count: 4
+  translation_only_fit_rms_mm: 3.5492228894017708
+  translation_only_fit_max_mm: 4.189464855688622
+  nominal_translation_m:
+  - 0.065843
+  - -0.009052
+  - -0.09944599499320984
+  translation_correction_mm:
+  - -3.081745788760484
+  - 1.440153612640451
+  - 11.39862825826754
+  rotation_source: verified CAD nominal rotation; unchanged
+  convention: T_EE_camera maps D405 color optical points into libfranka O_T_EE; distances
+    in meters
+  independent_validation:
+    summary: calibration_tools/validation/d405_fixed_red_point_20261115/independent_validation_summary.json
+    count: 3
+    rms_3d_mm: 3.5213522029635667
+    max_3d_mm: 4.315606239812032
+    mean_error_vector_mm:
+    - 0.973175882194144
+    - 1.0883996287725586
+    - 0.27585493311083065
+    thresholds_mm:
+      rms: 5
+      max: 6
+    passed: true

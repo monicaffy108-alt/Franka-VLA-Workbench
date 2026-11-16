@@ -34,8 +34,8 @@ from rpent.tools import ToolResult
 from rpent.tools.base import tool
 
 _CAMERA_ARTIFACTS = {
-    "main": ("wrist.png", "wrist_depth.npy"),
-    "extra_0": ("camera.png", "camera_depth.npy"),
+    "main": ("camera.png", "camera_depth.npy"),
+    "wrist": ("wrist.png", "wrist_depth.npy"),
 }
 
 
@@ -83,11 +83,8 @@ def load_calibration_bundle() -> dict[str, Any]:
                 f"cannot load easy_handeye calibration for {key!r}: {exc}"
             ) from exc
         paths[key] = source_path
-    external = _calibration_entry(data, "external")
-    wrist = _calibration_entry(data, "wrist")
     return {
-        "external": _normalize_calibration(paths["external"], external),
-        "wrist": _normalize_calibration(paths["wrist"], wrist),
+        **{key: _normalize_calibration(paths[key], item) for key, item in data.items()},
         "convention": (
             "The YAML transformation is interpreted as the camera pose in the "
             "YAML base-frame coordinate system. The resulting matrix maps "
@@ -129,7 +126,13 @@ def back_project(
     debug: Annotated[bool, Field(json_schema_extra={"default": False})] = False,
     state: EnvState | None = None,
 ) -> ToolResult:
-    """Back-project one wrist or external-camera pixel into Franka base coordinates."""
+    """Back-project one pixel into Franka base coordinates.
+
+    ``row`` and ``col`` are required integer image coordinates. Use
+    ``camera='third_person'`` for the external view or ``camera='wrist'`` for
+    the wrist view. Do not call this tool until both pixel coordinates are
+    known from the corresponding image.
+    """
     if state is None:
         raise ValueError("state is required")
     step_idx, record_state = _resolve_step(state, step)
@@ -140,10 +143,10 @@ def back_project(
 
     camera_alias = _normalize_camera_alias(camera)
     if camera_alias == "wrist":
-        t_camera_target = calibration["wrist"]["matrix"]
+        t_camera_target = _calibration_entry(calibration, "wrist")["matrix"]
         target_frame = "tcp"
     else:
-        t_camera_target = calibration["external"]["matrix"]
+        t_camera_target = _calibration_entry(calibration, "external")["matrix"]
         target_frame = "base"
 
     projection = _project_view_to_base(
@@ -368,7 +371,7 @@ def _back_project_one_correspondence(
         camera_alias="wrist",
         row=wrist_row,
         col=wrist_col,
-        t_camera_target=calibration["wrist"]["matrix"],
+        t_camera_target=_calibration_entry(calibration, "wrist")["matrix"],
         target_frame="tcp",
         t_base_tcp=t_base_tcp,
         depth_cache=depth_cache,
@@ -383,7 +386,7 @@ def _back_project_one_correspondence(
             camera_alias="third_person",
             row=third_person_row,
             col=third_person_col,
-            t_camera_target=calibration["external"]["matrix"],
+            t_camera_target=_calibration_entry(calibration, "external")["matrix"],
             target_frame="base",
             t_base_tcp=t_base_tcp,
             depth_cache=depth_cache,
@@ -509,6 +512,15 @@ def _project_view_to_base(
         camera_key, camera_name = _resolve_camera_alias(meta, camera_alias)
         camera_meta = _camera_meta_for_key(meta, camera_key, camera_name)
         k_matrix = np.asarray(camera_meta.get("intrinsic_K"), dtype=np.float64)
+        intrinsic_row = float(row)
+        pixel_transform = camera_meta.get("intrinsics_pixel_transform", "identity")
+        if pixel_transform == "flip_y":
+            height = int(camera_meta.get("output_resolution", [0, 0])[1])
+            if height <= 0:
+                raise ValueError(f"invalid camera height for {camera_name}")
+            intrinsic_row = height - 1 - intrinsic_row
+        elif pixel_transform != "identity":
+            raise ValueError(f"unsupported intrinsics pixel transform for {camera_name}")
         if k_matrix.shape != (3, 3) or not np.isfinite(k_matrix).all():
             raise ValueError(f"intrinsic_K missing for camera {camera_name}")
         if k_inv_cache is not None and camera_key in k_inv_cache:
@@ -535,7 +547,7 @@ def _project_view_to_base(
             raise ValueError(
                 f"invalid depth {z:.4f}m at {camera_key} pixel ({row},{col})"
             )
-        pixel = np.array([float(col), float(row), 1.0], dtype=np.float64)
+        pixel = np.array([float(col), intrinsic_row, 1.0], dtype=np.float64)
         point_camera = k_inv @ pixel * z
         point_target = t_camera_target @ np.array([*point_camera, 1.0])
         if target_frame == "base":
@@ -691,7 +703,7 @@ def _resolve_camera_alias(meta: dict[str, Any], alias: str) -> tuple[str, str | 
     observation_map = meta.get("observation_camera_map") or {}
     cameras = meta.get("cameras") or {}
     if alias in {"third_person", "external", "extra_0", "agentview"}:
-        camera_key = "extra_0"
+        camera_key = "main"
         camera_name = observation_map.get(camera_key)
         if camera_name is None:
             extras = [
@@ -700,7 +712,7 @@ def _resolve_camera_alias(meta: dict[str, Any], alias: str) -> tuple[str, str | 
             camera_name = extras[0] if extras else None
         return camera_key, camera_name
     if alias in {"wrist", "main"}:
-        camera_key = "main"
+        camera_key = "wrist"
         camera_name = observation_map.get(camera_key)
         if camera_name is None:
             wrist_names = [name for name in sorted(cameras) if "wrist" in name.lower()]
