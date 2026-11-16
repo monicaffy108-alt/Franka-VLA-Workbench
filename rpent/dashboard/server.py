@@ -105,6 +105,15 @@ class DashboardServer:
 
     # -- routes ------------------------------------------------------------
 
+    def add_extension(self, router: Any, *, script_url: str) -> None:
+        """Install robot-owned routes and a local UI script before startup."""
+        if not script_url.startswith("/") or any(c in script_url for c in '"<>'):
+            raise ValueError("Dashboard extension script must use a local URL")
+        self._app.include_router(router)
+        self._index_html = self._index_html.replace(
+            "</body>", f'<script type="module" src="{script_url}"></script></body>'
+        )
+
     def _build_app(self) -> FastAPI:
         app = FastAPI(title="RPent dashboard")
         app.mount(

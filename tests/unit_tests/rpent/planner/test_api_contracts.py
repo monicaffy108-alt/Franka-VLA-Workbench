@@ -1155,6 +1155,23 @@ def test_reasoning_effort_reaches_openai_chat_request_body(tmp_path, effort):
     assert bodies[0]["reasoning_effort"] == effort
 
 
+@pytest.mark.parametrize("effort", ["none", "high", "xhigh"])
+def test_reasoning_effort_reaches_openai_responses_settings(effort):
+    from pydantic_ai.models.openai import OpenAIResponsesModel
+    from pydantic_ai.providers.openai import OpenAIProvider
+
+    from rpent.planner.api_loop import _build_model_settings
+
+    model = OpenAIResponsesModel(
+        "gpt-5",
+        provider=OpenAIProvider(base_url="https://offline.invalid/v1", api_key="test"),
+    )
+    settings = _build_model_settings(model, 2048, effort)
+    assert settings["openai_reasoning_effort"] == effort
+    assert settings["max_tokens"] == 2048
+    assert settings["parallel_tool_calls"] is True
+
+
 def test_api_executes_readonly_calls_concurrently(tmp_path):
     events = Events()
     toolkit = RobotToolkit(events)

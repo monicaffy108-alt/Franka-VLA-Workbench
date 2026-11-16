@@ -24,7 +24,8 @@ class TaskFieldSpecRequired(TypedDict):
 
 
 class TaskFieldSpec(TaskFieldSpecRequired, total=False):
-    kind: Literal["integer"]
+    kind: Literal["integer", "text"]
+    optional: bool
     minimum: int
     choices: tuple[str, ...]
     suggestions: tuple[str, ...]

@@ -128,6 +128,9 @@ def run_dashboard_session(
         model=args.model,
         base_url=args.base_url,
     )
+    configure_dashboard = getattr(robot_spec, "configure_dashboard", None)
+    if configure_dashboard is not None:
+        configure_dashboard(dashboard_server, args)
     dashboard_url = dashboard_server.start()
     print(f"Dashboard: {dashboard_url}", flush=True)
     logger.info("Dashboard: %s", dashboard_url)

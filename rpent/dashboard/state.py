@@ -131,8 +131,13 @@ def _parse_task(task_spec: TaskSpec, text: str) -> TaskRequest | None:
         return None
 
     fields = task_spec["fields"]
-    if len(tokens) != len(fields) + 1:
+    text_tail = bool(fields and fields[-1].get("kind") == "text")
+    required = len(fields) - int(text_tail and fields[-1].get("optional", False))
+    if len(tokens) < required + 1 or (not text_tail and len(tokens) != len(fields) + 1):
         raise ValueError(f"expected {task_spec['usage']}")
+    if text_tail:
+        # Free-form instructions belong to the last field, including spaces.
+        tokens = [*tokens[: len(fields)], " ".join(tokens[len(fields) :])]
 
     request: TaskRequest = {}
     for field, raw in zip(fields, tokens[1:], strict=True):
