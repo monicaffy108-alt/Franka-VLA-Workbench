@@ -339,6 +339,116 @@ def test_stop_sends_irreversible_bridge_stop_and_reaps_process(backend):
     assert backend._bridge_process is None
 
 
+def test_stop_removes_socket_owned_by_reaped_bridge(backend):
+    socket_path = backend._socket_path
+    socket_path.touch()
+
+    class Client:
+        def stop(self):
+            return {"ok": True}
+
+    class Process:
+        returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = 0
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+    backend._bridge_socket_owned = True
+    backend._bridge_client = Client()
+    backend._bridge_process = Process()
+
+    backend.stop()
+
+    assert not socket_path.exists()
+    assert backend._bridge_socket_owned is False
+
+
+def test_command_loop_fault_reaps_bridge_and_removes_owned_socket(backend):
+    socket_path = backend._socket_path
+    socket_path.touch()
+
+    class Client:
+        def state(self):
+            state = _bridge_state()
+            state["fault"] = "communication_constraints_violation"
+            return state
+
+        def stop(self):
+            return {"ok": True}
+
+    class Process:
+        returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = 0
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+    backend._enabled = True
+    backend._bridge_socket_owned = True
+    backend._bridge_client = Client()
+    backend._bridge_process = Process()
+    backend._command_thread = threading.current_thread()
+
+    backend._command_loop()
+
+    assert (
+        backend._bridge_error
+        == "pi0.5 bridge unavailable: communication_constraints_violation"
+    )
+    assert backend._bridge_process is None
+    assert backend._bridge_client is None
+    assert not socket_path.exists()
+
+
+def test_startup_failure_removes_socket_created_by_bridge(backend, monkeypatch):
+    socket_path = backend._socket_path
+
+    class Process:
+        returncode = None
+
+        def poll(self):
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = 0
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+    class Client:
+        def __init__(self, *args, **kwargs):
+            socket_path.touch()
+
+        def state(self):
+            return {"fault": "FCI refused"}
+
+    backend._bridge_executable = backend._socket_path.parent / "bridge"
+    backend._bridge_executable.write_text("")
+    monkeypatch.setattr(
+        "robots.franka.native_backend.subprocess.Popen", lambda *a, **k: Process()
+    )
+    monkeypatch.setattr("robots.franka.native_backend.BridgeClient", Client)
+    monkeypatch.setattr("robots.franka.native_backend.time.sleep", lambda _: None)
+    backend._startup_timeout_s = 0.001
+
+    with pytest.raises(RuntimeError, match="pi0.5 bridge fault: FCI refused"):
+        backend._start_bridge()
+
+    assert not socket_path.exists()
+    assert backend._bridge_socket_owned is False
+
+
 def test_chunk_rejects_overlap_and_stops_after_disarm(backend, monkeypatch):
     backend._enabled = True
     backend._chunk_active = True

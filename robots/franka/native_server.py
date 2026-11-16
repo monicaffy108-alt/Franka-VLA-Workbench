@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import signal
 from pathlib import Path
 
 from robots.franka.env_server import FrankaEnvFacade
@@ -70,12 +71,24 @@ def main() -> None:
         return
     backend = NativeBackend(config)
     facade = NativeFacade(backend)
+
+    def terminate(_signum, _frame):
+        raise KeyboardInterrupt
+
+    previous_term = signal.signal(signal.SIGTERM, terminate)
+    previous_hup = signal.signal(signal.SIGHUP, terminate)
     try:
         if args.enable_motion:
             backend.set_motion_enabled(True)
         facade.serve(transport="http", host="127.0.0.1", port=args.port)
+    except KeyboardInterrupt:
+        pass
     finally:
-        facade.close()
+        try:
+            facade.close()
+        finally:
+            signal.signal(signal.SIGTERM, previous_term)
+            signal.signal(signal.SIGHUP, previous_hup)
 
 
 if __name__ == "__main__":

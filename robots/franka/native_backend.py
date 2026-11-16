@@ -184,6 +184,7 @@ class NativeBackend:
         self._last_result: dict[str, Any] | None = None
         self._bridge_error: str | None = None
         self._bridge_process: subprocess.Popen | None = None
+        self._bridge_socket_owned = False
         self._bridge_client: BridgeClient | None = None
         self._command_thread: threading.Thread | None = None
         self._command_stop = threading.Event()
@@ -354,6 +355,9 @@ class NativeBackend:
                 stderr=subprocess.STDOUT,
                 env=environment,
             )
+        # The path was absent before this child was launched, so only this
+        # backend may remove it after the child has been reaped.
+        self._bridge_socket_owned = True
         client = BridgeClient(
             self._socket_path,
             timeout_s=float(self.bridge.get("request_timeout_s", 0.5)),
@@ -391,6 +395,7 @@ class NativeBackend:
                 )
         except BaseException:
             self._terminate_process(process)
+            self._remove_owned_bridge_socket()
             raise
 
         self._bridge_process = process
@@ -503,6 +508,17 @@ class NativeBackend:
                 with self._target_condition:
                     self._target_condition.notify_all()
                 self._command_stop.set()
+                # A faulted bridge still owns the Unix socket and FCI session.
+                # Reap it from the sole command-owner thread so a later
+                # operator enable starts a fresh bridge instead of colliding
+                # with the failed child.
+                try:
+                    self.stop()
+                except Exception as cleanup_error:
+                    with self._lock:
+                        self._bridge_error = (
+                            f"{exc}; bridge cleanup failed: {cleanup_error}"
+                        )
 
     @staticmethod
     def _terminate_process(process: subprocess.Popen | None) -> None:
@@ -517,6 +533,18 @@ class NativeBackend:
                 process.wait(timeout=2)
         else:
             process.wait(timeout=0)
+
+    def _remove_owned_bridge_socket(self) -> None:
+        """Remove this backend's socket only after its child is no longer live."""
+        if not self._bridge_socket_owned:
+            return
+        process = self._bridge_process
+        if process is not None and process.poll() is None:
+            return
+        try:
+            self._socket_path.unlink(missing_ok=True)
+        finally:
+            self._bridge_socket_owned = False
 
     def set_motion_enabled(self, enabled: bool) -> dict[str, Any]:
         """Start or stop the sole FCI-owning pi0.5 bridge session."""
@@ -551,6 +579,7 @@ class NativeBackend:
                 except Exception as exc:
                     stop_error = exc
             self._terminate_process(process)
+            self._remove_owned_bridge_socket()
             with self._target_condition:
                 self._target_condition.notify_all()
             with self._lock:
