@@ -22,7 +22,7 @@ import numpy as np
 import pytest
 
 from robots.franka.perception import back_project, load_calibration_bundle
-from robots.franka.runtime_config import (
+from robots.franka.site_config import (
     set_robot_config_path,
     validate_calibration_sources,
 )
@@ -34,6 +34,7 @@ from robots.franka.tools import (
     view_env_state,
 )
 from rpent.session import EnvState
+from rpent.tools import iter_tools
 
 
 class FakeEnv:
@@ -64,6 +65,7 @@ class FakeEnv:
             "main_images": np.zeros((8, 8, 3), dtype=np.uint8),
             "extra_view_images": np.ones((1, 8, 8, 3), dtype=np.uint8),
             "main_depths": np.ones((8, 8), dtype=np.float32),
+            "wrist_depths": np.ones((8, 8), dtype=np.float32) * 0.5,
             "extra_view_depths": np.ones((1, 8, 8), dtype=np.float32) * 2,
             "states": np.zeros(8, dtype=np.float32),
         }
@@ -88,6 +90,16 @@ class FakeModel:
         assert observation["task_descriptions"] == "pick up the cube"
         assert options == {"mode": "eval"}
         return np.zeros((2, 7), dtype=np.float32)
+
+
+def test_back_project_schema_and_description_require_pixel_coordinates():
+    from robots.franka import perception
+
+    definition = next(
+        item for item in iter_tools(perception) if item.name == "back_project"
+    )
+    assert definition.input_schema["required"] == ["row", "col"]
+    assert "required integer image coordinates" in definition.description
 
 
 def _primitives(env: FakeEnv, *, model=None, check_cancelled=lambda: None):
@@ -200,6 +212,51 @@ def test_back_project_reads_rpent_state_artifacts(tmp_path: Path):
     assert result["coordinate_frame"] == "franka_base"
     assert result["depth_m"] == 0.5
     assert len(result["point_base"]) == 3
+
+
+def test_back_project_applies_intrinsics_flip_y(tmp_path: Path):
+    state = EnvState(tmp_path)
+    with state.record_step(
+        state={"raw_base_state": {"tcp_pose": [0, 0, 0, 0, 0, 0, 1]}}
+    ) as step:
+        state.save("camera_depth.npy", np.ones((4, 4)), step=step)
+        state.save(
+            "camera_meta.json",
+            {
+                "observation_camera_map": {"main": "external_cam"},
+                "cameras": {
+                    "external_cam": {
+                        "intrinsic_K": [
+                            [100, 0, 2],
+                            [0, 100, 2],
+                            [0, 0, 1],
+                        ],
+                        "intrinsics_pixel_transform": "flip_y",
+                        "output_resolution": [4, 4],
+                    }
+                },
+            },
+            step=step,
+        )
+
+    config = tmp_path / "robot_config.yaml"
+    fixtures = Path(__file__).parent / "fixtures"
+    config.write_text(
+        "perception:\n"
+        "  calibration:\n"
+        f"    external: {fixtures / 'fr3_external_apriltag_eye_on_base.yaml'}\n"
+    )
+    set_robot_config_path(config)
+    try:
+        result = back_project(
+            row=0, col=2, camera="third_person", debug=True, state=state
+        ).data
+    finally:
+        set_robot_config_path(None)
+
+    # Display row 0 maps to factory-intrinsic row 3. With cy=2 and fy=100,
+    # the camera-frame Y coordinate is +0.01 m at a depth of 1 m.
+    assert np.isclose(result["debug"]["point_camera"][1], 0.01)
 
 
 def test_load_calibration_bundle_reads_easy_handeye_yamls(tmp_path: Path):

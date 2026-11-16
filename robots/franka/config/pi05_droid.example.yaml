@@ -1,0 +1,44 @@
+# RPent example config for one physical Franka arm.
+robot:
+  ip: "172.16.0.2"
+  backend: pi05_droid
+  realtime_config: enforce
+  end_effector:
+    type: robotiq_2f85
+
+cameras:
+  devices:
+    wrist_1:
+      serial: "141722070657"
+      type: realsense
+      main: true
+    third_person:
+      serial: "311322304048"
+      type: realsense
+
+# RPent owns the pi0.5-DROID low-level policy. Set this checkpoint or pass
+# --vla-model-path; --vla-endpoint remains available for remote inference.
+vla:
+  model_path: null
+
+native_control:
+  # Policy action mapping is independent of Cartesian joint_delta_scale.
+  droid_actions:
+    contract_id: droid_normalized_joint_velocity_local_limits_v1
+    frequency_hz: 15.0
+    execution_horizon: 8
+  camera_urls:
+    external: http://127.0.0.1:8766/raw/base
+    wrist: http://127.0.0.1:8765/raw/wrist
+  pi05_bridge:
+    enabled: true
+    executable: build/pi05_control/robolab_pi05_franka_bridge
+    config: pi05_control/config/bridge.real.example.json
+    socket: /tmp/rpent-pi05-franka.sock
+    control_hz: 15.0
+
+workspace:
+  target_ee_pose: [0.65875577, 0.04438992, 0.07458871, 2.94857731, -0.0676843, -0.18130717]
+  reset_ee_pose: [0.65875577, 0.04438992, 0.27458871, 2.94857731, -0.0676843, -0.18130717]
+  ee_pose_limit_min: [0.15875577, -0.45561008, 0.03458871, 2.93857731, -0.0776843, -1.76130717]
+  ee_pose_limit_max: [1.15875577, 0.54438992, 0.27458871, 2.95857731, -0.0576843, 1.39869283]

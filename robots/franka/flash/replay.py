@@ -99,8 +99,19 @@ def authorize_runtime(args: argparse.Namespace) -> None:
             )
         options = getattr(args, "_flash_options", None)
         if options and any(e["action"] in VLA_ACTIONS for e in options["card"]["plan"]):
-            if options["card"]["robot"] == "franka" and not args.vla_endpoint:
-                raise ValueError("single-Franka VLA Flash plan requires --vla-endpoint")
+            if options["card"]["robot"] == "franka":
+                from robots.franka.runtime_config import get_policy_model_path
+
+                configured = bool(getattr(args, "vla_endpoint", None)) or bool(
+                    get_policy_model_path(
+                        getattr(args, "robot_config", None),
+                        model_path=getattr(args, "vla_model_path", None),
+                    )
+                )
+                if not configured:
+                    raise ValueError(
+                        "single-Franka VLA Flash plan requires a configured low-level policy"
+                    )
         result = ask_human(
             "Restore the scene and clear the workspace. Allow driver initialization/reset?",
             ("ready", "abort"),
@@ -144,23 +155,29 @@ def motion_arguments(
             )
             pose = tcp_pose(state.get().state, robot, args.get("arm"))
         target = point + vector(entry["offset_xyz"])
-        lower, upper = workspace["ee_pose_limit_min"], workspace["ee_pose_limit_max"]
-        if robot == "dual_franka":
-            index = 0 if args["arm"] == "left" else 1
-            lower, upper = lower[index], upper[index]
-        workspace_target = target
-        if robot == "dual_franka" and args["arm"] == "left":
-            from robots.dual_franka.perception import (
-                transform_point_between_base_frames,
+        if robot == "dual_franka" or workspace.get("enforce_tcp_limits", True):
+            lower, upper = (
+                workspace["ee_pose_limit_min"],
+                workspace["ee_pose_limit_max"],
             )
+            if robot == "dual_franka":
+                index = 0 if args["arm"] == "left" else 1
+                lower, upper = lower[index], upper[index]
+            workspace_target = target
+            if robot == "dual_franka" and args["arm"] == "left":
+                from robots.dual_franka.perception import (
+                    transform_point_between_base_frames,
+                )
 
-            workspace_target = transform_point_between_base_frames(
-                target, source="right_base", target="left_base"
-            )
-        if np.any(workspace_target < vector(lower[:3])) or np.any(
-            workspace_target > vector(upper[:3])
-        ):
-            raise ValueError("grounded target is outside the configured arm workspace")
+                workspace_target = transform_point_between_base_frames(
+                    target, source="right_base", target="left_base"
+                )
+            if np.any(workspace_target < vector(lower[:3])) or np.any(
+                workspace_target > vector(upper[:3])
+            ):
+                raise ValueError(
+                    "grounded target is outside the configured arm workspace"
+                )
         delta = target - pose[:3]
         if np.linalg.norm(delta) > 0.20:
             raise ValueError(

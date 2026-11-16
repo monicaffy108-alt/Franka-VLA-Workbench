@@ -112,3 +112,68 @@ def test_robodojo_rejects_invalid_state_shape(observation, value):
     observation["state"]["left_arm_joint_state"] = value
     with pytest.raises(ValueError, match="state/left_arm_joint_state: expected"):
         Pi05VLAClient(None, embodiment="robodojo").encode_obs(observation)
+
+
+def _droid_obs():
+    return {
+        "main_images": np.full((4, 4, 3), 17, np.uint8),
+        "wrist_images": np.full((4, 4, 3), 29, np.uint8),
+        "states": np.zeros(8),
+    }
+
+
+def test_droid_encodes_both_live_camera_views_for_remote_inference():
+    encoded = Pi05VLAClient(None, embodiment="droid").encode_obs(_droid_obs())
+    assert encoded["observation/exterior_image_1_left"].shape == (4, 4, 3)
+    assert encoded["observation/wrist_image_left"].shape == (4, 4, 3)
+    assert encoded["observation/exterior_image_1_left"].mean() == 17
+    assert encoded["observation/wrist_image_left"].mean() == 29
+
+
+class DroidRpc:
+    def __init__(self, actions, status=None):
+        self.actions = actions
+        self.metadata = (
+            {"action_chunk": 15, "embodiment": "droid"} if status is None else status
+        )
+        self.predictions = 0
+
+    def call(self, method, **kwargs):
+        if method == "vla.status":
+            return self.metadata
+        assert method == "vla.predict"
+        self.predictions += 1
+        return self.actions
+
+
+@pytest.mark.parametrize(
+    "actions",
+    [
+        np.zeros((1, 8)),
+        np.zeros((15, 8)),
+        np.zeros((1, 14, 8)),
+        np.zeros((1, 15, 7)),
+        np.full((1, 15, 8), np.nan),
+        np.full((1, 15, 8), np.inf),
+    ],
+)
+def test_droid_rejects_invalid_prediction_before_execution(actions):
+    with pytest.raises(ValueError, match="DROID prediction"):
+        Pi05VLAClient(DroidRpc(actions), embodiment="droid").predict(_droid_obs())
+
+
+@pytest.mark.parametrize(
+    "status", [{"action_chunk": 20}, {"action_chunk": 15, "embodiment": "franka"}]
+)
+def test_droid_rejects_server_contract_before_predict(status):
+    rpc = DroidRpc(np.zeros((1, 15, 8)), status)
+    with pytest.raises(ValueError):
+        Pi05VLAClient(rpc, embodiment="droid").predict(_droid_obs())
+    assert rpc.predictions == 0
+
+
+def test_droid_legacy_status_validates_shape_without_claiming_remote_identity():
+    actions = np.ones((1, 15, 8), np.float32)
+    client = Pi05VLAClient(DroidRpc(actions, {"action_chunk": 15}), embodiment="droid")
+    assert client.embodiment == "droid"
+    np.testing.assert_array_equal(client.predict(_droid_obs()), actions[0])

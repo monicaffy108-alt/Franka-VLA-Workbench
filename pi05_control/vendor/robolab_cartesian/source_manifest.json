@@ -1,0 +1,6 @@
+{
+  "src/cartesian_control/cartesian_controller.cpp": "3e5facbcc997255f24108cc14927896784cf40e9b64504bb478094a27c1908ee",
+  "src/cartesian_control/jacobian_calculator.cpp": "7f34deb6c4d01439f386017ca075caffb5409854c726e81c733b7dcc708eb715",
+  "include/cartesian_control/cartesian_controller.h": "8c1b4bc5636ee1127b0f09ec7c0fcb976325544808ac70f304904b857d27d6a5",
+  "include/cartesian_control/jacobian_calculator.h": "b8b0b1b5db106d485734621eae2a056c5123097d0218d3207f2e79f1453c8cc8"
+}

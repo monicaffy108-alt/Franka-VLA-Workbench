@@ -20,5 +20,5 @@ TASK = """- task_name: {{task_name}}
 
 CONSTRAINTS = """{{constraints}}"""
 
-BEGIN = """Call view_env_state with step 0, inspect both camera views and the TCP
+BEGIN = """Call view_env_state with step 0, inspect the available camera views and the TCP
 state, then execute the task conservatively."""

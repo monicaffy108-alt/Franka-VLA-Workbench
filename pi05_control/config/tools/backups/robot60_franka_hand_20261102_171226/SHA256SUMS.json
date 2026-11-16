@@ -1,0 +1,10 @@
+{
+  "fci_state_before.json": "3506ea0fb8f5a58b19fd2921498539cd138c5fc4b44295852d9521d0da25f0da",
+  "target_bridge_profile.json": "1707813e0243ed8b22d8c050bd272120677788716f556f6d9b8e7e5c702315d5",
+  "fci_state_after.json": "6a7807e77f3c09e0a59a883765a01205bc867a25e057ea07c6207be466b45a3f",
+  "franka_hand.desk.json": "f2f5ab306c001db9e5d85c74a46e4e451bd3d4a80b4bab9eb94a7416b083e8e7",
+  "desk_after.png": "cf38791e3d801fa775d03c1a9f8cfff8cc6f73ee5c226db7c2498b2af7798d59",
+  "franka_hand_readback.json": "11a552f946d619821739ea47bd7e6b2128e3eae995fe8aba45afb59e6dfbaa9d",
+  "verification.json": "4f77243d36d41b7976421cb52d5d03c4882ab426e0f62f2f552245a711fe2f5b",
+  "RESTORE.md": "b566dbc87b594827331b3ff34b6aa2556e12c69b562e55cdbd25ef3a1c151c61"
+}

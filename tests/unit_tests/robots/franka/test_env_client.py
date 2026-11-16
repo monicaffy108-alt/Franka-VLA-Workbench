@@ -66,3 +66,25 @@ def test_franka_client_uses_explicit_env_methods():
     )
     assert calls_by_method["env.set_gripper"] == {"open": True}
     assert calls_by_method["env.chunk_step"]["actions"].dtype == np.float32
+
+
+def test_native_close_stops_bridge_without_closing_env_server():
+    class NativeRpc(FakeRpcClient):
+        def call(self, method, args=(), kwargs=None, *, timeout_s=None):
+            if method == "env.get_env_meta":
+                self.calls.append((method, args, kwargs or {}, timeout_s))
+                return {"backend": "pi05_droid"}
+            return super().call(method, args, kwargs, timeout_s=timeout_s)
+
+    rpc = NativeRpc()
+    client = FrankaEnvClient(rpc, reset_on_connect=False)
+    client.close()
+
+    assert [call[0] for call in rpc.calls] == ["env.get_env_meta", "env.stop"]
+
+
+def test_close_does_not_stop_non_native_env():
+    rpc = FakeRpcClient()
+    client = FrankaEnvClient(rpc, reset_on_connect=False)
+    client.close()
+    assert [call[0] for call in rpc.calls] == ["env.get_env_meta"]

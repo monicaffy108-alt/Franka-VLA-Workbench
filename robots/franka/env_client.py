@@ -25,7 +25,7 @@ from rpent.utils.rpc import RpcClient
 
 
 class FrankaEnvClient(BaseEnvClient):
-    """Remote client for one RLinf-backed Franka environment."""
+    """Remote client for the RLinf and pi0.5-DROID Franka environments."""
 
     _TIMEOUT_S = {
         **BaseEnvClient._TIMEOUT_S,
@@ -45,6 +45,11 @@ class FrankaEnvClient(BaseEnvClient):
         )
         if reset_on_connect:
             self.reset()
+
+    def close(self) -> None:
+        """Disarm an attached native DROID Env without closing its server."""
+        if self.meta.get("backend") == "pi05_droid":
+            self._client.call("env.stop", timeout_s=self._TIMEOUT_S["default"])
 
     def reset(self) -> dict[str, Any]:
         result = self._client.call("env.reset", timeout_s=self._TIMEOUT_S["env.reset"])

@@ -496,3 +496,48 @@ def test_generation_filters_workflow_records_but_rejects_multiple_attempts(
         card = generate(tmp_path, {}, **kwargs)
         assert [entry["action"] for entry in card["plan"]] == ["open_gripper"]
         assert card["plan"][0]["source_step"] == 2
+
+
+def test_single_arm_tcp_switch_preserves_dual_arm_workspace_checks(scene, monkeypatch):
+    projection(monkeypatch, scene, [0.41, 0, 0.3])
+    if scene.robot == "franka":
+        scene.workspace = {"enforce_tcp_limits": False}
+        outcome = replay(
+            scene.toolkit,
+            scene.card,
+            scene.grounder,
+            scene.workspace,
+            human=lambda *a: "start",
+        )
+        assert len(scene.actions) == 1
+        assert outcome["events"]
+        np.testing.assert_allclose(scene.actions[0][1]["delta_xyz"], [0.01, 0, 0])
+    else:
+        scene.workspace["enforce_tcp_limits"] = False
+        scene.workspace["ee_pose_limit_max"][1][0] = 0.405
+        with pytest.raises(ValueError, match="outside the configured arm workspace"):
+            replay(
+                scene.toolkit,
+                scene.card,
+                scene.grounder,
+                scene.workspace,
+                human=lambda *a: "start",
+            )
+        assert scene.actions == []
+
+
+def test_disabling_single_arm_tcp_box_preserves_flash_distance_limit(
+    scene, monkeypatch
+):
+    projection(monkeypatch, scene, [0.7, 0, 0.3])
+    if scene.robot == "franka":
+        scene.workspace = {"enforce_tcp_limits": False}
+    with pytest.raises(ValueError, match="translation exceeds 0.20m"):
+        replay(
+            scene.toolkit,
+            scene.card,
+            scene.grounder,
+            scene.workspace,
+            human=lambda *a: "start",
+        )
+    assert scene.actions == []

@@ -65,6 +65,8 @@ class RobotSpec:
         tuple[list["ProcessDaemon"], dict[str, Any]],
     ]
     dashboard: DashboardSpec | None = None
+    #: Install robot-owned live observation and operator controls before serving.
+    configure_dashboard: Callable[[Any, argparse.Namespace], None] | None = None
     #: Physical scene restoration requires operator involvement, not simulator reset.
     #: Operator input requires an exclusive terminal unless an external ENV owns it.
     is_real_robot: bool = False

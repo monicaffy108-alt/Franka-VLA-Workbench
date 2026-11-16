@@ -27,6 +27,7 @@ helpers are shared with :mod:`robots.dual_franka`.
 from __future__ import annotations
 
 import dataclasses
+import ipaddress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -52,6 +53,27 @@ def set_robot_config_path(path: str | Path | None) -> None:
 def get_robot_config_path(default: str | Path = DEFAULT_CONFIG) -> Path:
     """Return the ``--robot-config`` override, or the robot's packaged default."""
     return Path(_robot_config_path or default)
+
+
+def get_control_backend(path: str | Path | None = None) -> str:
+    """Return the configured low-level implementation without importing RLinf."""
+    raw = load_mapping(path or get_robot_config_path())
+    robot = _require_mapping(raw.get("robot", {}), "robot")
+    return str(robot.get("backend", "franky"))
+
+
+def get_policy_model_path(
+    path: str | Path | None = None,
+    *,
+    model_path: str | Path | None = None,
+) -> str | None:
+    """Resolve RPent's low-level policy checkpoint without loading the model."""
+    if model_path:
+        return str(Path(model_path).expanduser())
+    raw = load_mapping(path or get_robot_config_path())
+    policy = _require_mapping(raw.get("vla", {}), "vla")
+    configured = policy.get("model_path")
+    return str(Path(configured).expanduser()) if configured else None
 
 
 def _calibration_mapping_from(perception: Any) -> dict[str, str]:
@@ -126,6 +148,9 @@ def load_easy_handeye_yaml(path: str | Path) -> dict[str, Any]:
         raise ValueError(f"{yaml_path} missing transform fields: {sorted(missing)}")
     return {
         "source_name": yaml_path.name,
+        "robot_ip": data.get("robot_ip"),
+        "camera_contract": data.get("camera_contract"),
+        "expected_F_T_EE": data.get("expected_F_T_EE"),
         "arm": data.get("arm"),
         "parameters": data["parameters"],
         "transformation": dict(transformation),
@@ -147,7 +172,16 @@ def describe_calibration_source() -> str:
 
 
 def validate_calibration_sources() -> None:
-    """Fail fast when a configured easy_handeye YAML is missing on disk."""
+    """Fail fast when configured calibration is missing or marked invalid."""
+    config_path = get_robot_config_path()
+    raw = load_mapping(config_path)
+    perception = raw.get("perception")
+    if isinstance(perception, dict) and perception.get("calibration_valid") is False:
+        raise ValueError(
+            f"hand-eye calibration is marked invalid in {config_path}; "
+            "recalibrate it and set perception.calibration_valid: true "
+            "before starting RPent"
+        )
     mapping = get_perception_calibration_mapping()
     missing = [
         f"{key}: {Path(value).expanduser()}"
@@ -263,6 +297,26 @@ def load_mapping(path: str | Path) -> dict[str, Any]:
     return raw
 
 
+def load_robot_config(
+    path: str | Path | None = None, *, robot_ip: str | None = None
+) -> dict[str, Any]:
+    """Load a Franka configuration with a process-local target override.
+
+    The override never changes the YAML file or another environment process.
+    A YAML with ``robot.ip: null`` requires an explicit launch-time address.
+    """
+    raw = load_mapping(path or get_robot_config_path())
+    robot = _require_mapping(raw.get("robot"), "robot")
+    if robot_ip is not None:
+        try:
+            robot["ip"] = str(ipaddress.IPv4Address(robot_ip))
+        except ipaddress.AddressValueError as exc:
+            raise ValueError("--robot-ip must be a valid IPv4 address") from exc
+    if not isinstance(robot.get("ip"), str) or not robot["ip"].strip():
+        raise ValueError("robot.ip is not configured; pass --robot-ip at startup")
+    return raw
+
+
 def flatten_control(control: dict[str, Any]) -> dict[str, Any]:
     """Flatten nested ``CONTROL`` defaults into the flat env-server keys.
 
@@ -298,6 +352,7 @@ def load_runtime_config(
     path: str | Path | None,
     *,
     task_description: str,
+    robot_ip: str | None = None,
 ) -> FrankaRuntimeConfig:
     """Load the user YAML, apply developer defaults, and build the adapter."""
     # Lazy RLinf imports: keys are validated against these dataclasses (drift
@@ -305,7 +360,7 @@ def load_runtime_config(
     from rlinf.envs.real.franka.base import FrankaEnvConfig
     from rlinf.robotics.robots.franka import FrankaConfig
 
-    raw = load_mapping(path or get_robot_config_path())
+    raw = load_robot_config(path, robot_ip=robot_ip)
     robot = _require_mapping(raw.get("robot"), "robot")
     end_effector = _require_mapping(robot.get("end_effector"), "robot.end_effector")
     cameras = _require_mapping(raw.get("cameras"), "cameras")

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""RPC server owning one RLinf single-Franka ``RealWorldEnv`` worker."""
+"""RPent Franka Env server with RLinf and pi0.5-DROID execution backends."""
 
 from __future__ import annotations
 
@@ -23,7 +23,11 @@ from typing import Any
 
 import numpy as np
 
-from robots.franka.runtime_config import load_runtime_config
+from robots.franka.runtime_config import (
+    get_control_backend,
+    load_robot_config,
+    load_runtime_config,
+)
 from rpent.robots.components.env_facade_base import BaseEnvFacade
 from rpent.utils.logging import get_logger
 from rpent.utils.serialization import to_numpy_tree
@@ -431,6 +435,7 @@ def main(
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--robot-config", default=None)
+    parser.add_argument("--robot-ip", help="Override the robot IP for this process")
     parser.add_argument("--task-description", required=True)
     parser.add_argument("--parent-watch", action="store_true")
     parser.add_argument(
@@ -440,9 +445,35 @@ def main(
     )
     args = parser.parse_args()
 
+    if get_control_backend(args.robot_config) == "pi05_droid":
+        config = load_robot_config(args.robot_config, robot_ip=args.robot_ip)
+        if args.print_config:
+            import yaml
+
+            print(yaml.safe_dump(config))
+            return 0
+        if args.host not in ("127.0.0.1", "localhost"):
+            raise ValueError("pi0.5-DROID Env must bind to loopback")
+        from robots.franka.native_backend import NativeBackend
+        from robots.franka.native_server import NativeFacade
+
+        backend = NativeBackend(config)
+        facade = NativeFacade(backend)
+        try:
+            facade.serve(
+                transport=args.transport,
+                host=args.host,
+                port=args.port,
+                parent_watch=args.parent_watch,
+            )
+        finally:
+            facade.close()
+        return 0
+
     runtime = load_runtime_config(
         args.robot_config,
         task_description=args.task_description,
+        **({"robot_ip": args.robot_ip} if args.robot_ip is not None else {}),
     )
     if args.print_config:
         from omegaconf import OmegaConf

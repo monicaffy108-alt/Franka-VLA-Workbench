@@ -1,0 +1,94 @@
+# RPent local Panda/Robotiq configuration; pass --robot-ip at startup.
+# Switching IP does not validate a different robot, payload, gripper, or workspace.
+#
+# The reset pose was captured read-only on 2026-10-21 while the robot was idle.
+# TCP XYZ/RPY bounds are disabled to match RoboLab's joint-limited control.
+# Joint/collision protections do not define a collision-free table workspace.
+robot:
+  ip: null
+  backend: pi05_droid
+  realtime_config: enforce
+  end_effector:
+    type: robotiq_2f85
+
+cameras:
+  devices:
+    wrist_1:
+      serial: "262422273537"
+      type: realsense
+      main: false
+    # D405 is wrist-mounted; Kinect V2 is the fixed external DROID view.
+    # Camera replacement does not transfer previous hand-eye calibration.
+    external_1:
+      serial: "277805633947"
+      type: kinect2
+      main: true
+
+# RPent owns the pi0.5-DROID low-level policy. Set this checkpoint or pass
+# --vla-model-path; --vla-endpoint remains available for remote inference.
+vla:
+  model_path: null
+
+native_control:
+  # Policy action mapping is independent of Cartesian joint_delta_scale.
+  droid_actions:
+    contract_id: droid_normalized_joint_velocity_local_limits_v1
+    frequency_hz: 15.0
+    execution_horizon: 8
+  camera_urls:
+    external: http://127.0.0.1:8766/raw/base
+    wrist: http://127.0.0.1:8765/raw/wrist
+  cpu: 10
+  pi05_bridge:
+    enabled: true
+    # Imported RoboLab Panda torque controller. Startup still validates the
+    # hardware profile and live bridge feedback before accepting commands.
+    executable: build/pi05_control/robolab_pi05_franka_bridge
+    config: pi05_control/config/bridge.robolab.example.json
+    socket: /tmp/rpent-pi05-franka.sock
+    control_hz: 15.0
+    startup_timeout_s: 5.0
+    request_timeout_s: 0.5
+    gripper_timeout_s: 8.0
+  # Motion ownership is controlled directly by the local operator Dashboard.
+
+# Open-Teach SingleArmBot.apk network and bounded retargeting contract.
+vr_teleop:
+  control_hz: 15.0
+  camera_fps: 10.0
+  preview_fps: 10.0
+  quest_stale_s: 0.25
+  ack_timeout_s: 0.3
+  max_translation_step_m: 0.01
+  max_rotation_step_rad: 0.05
+  translation_scale_high: 1.0
+  translation_scale_low: 0.6
+  max_displacement_m: [0.20, 0.20, 0.20]
+  max_rotation_from_start_rad: 1.0
+  pose_filter_alpha: 0.35
+  pinch_closed_m: 0.025
+  pinch_open_m: 0.075
+  gripper_filter_alpha: 0.35
+  quest_to_robot_rotation:
+    - [0.7071067811865476, 0.7071067811865476, 0.0]
+    - [-0.7071067811865476, 0.7071067811865476, 0.0]
+    - [0.0, 0.0, 1.0]
+  ports:
+    keypoints: 8087
+    resolution: 8095
+    pause: 8100
+    camera: 10505
+
+workspace:
+  enforce_tcp_limits: false
+  target_ee_pose: [0.441579, -0.003310, 0.150467, 3.120323, 0.047877, -0.068099]
+  reset_ee_pose: [0.441579, -0.003310, 0.250467, 3.120323, 0.047877, -0.068099]
+
+# Kinect color optical -> libfranka O base; D405 color optical -> O_T_EE.
+# Translations are meters. The wrist entry is valid only for the configured
+# 174 mm flange-to-EE Desk transform.
+perception:
+  calibration_valid: true
+  calibration:
+    external: robots/franka/config/calibration/kinect_v2_robot60_20261105.yaml
+    wrist: robots/franka/config/calibration/d405_robot60_20261105.yaml

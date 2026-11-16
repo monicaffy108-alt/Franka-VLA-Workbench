@@ -1,0 +1,2 @@
+# Only this station's Robotiq FTDI adapter; preserve existing device permissions.
+ACTION=="add|change", SUBSYSTEM=="usb-serial", KERNEL=="ttyUSB[0-9]*", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015", ATTRS{serial}=="DAASNELD", TEST=="latency_timer", ATTR{latency_timer}="1"

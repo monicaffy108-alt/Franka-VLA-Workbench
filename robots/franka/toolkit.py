@@ -80,6 +80,15 @@ class FrankaToolkit(Toolkit):
                 definition.with_handler(partial(definition, state=self._state))
             )
 
+    def close(self) -> None:
+        """Drain task tools, then disarm an attached native control bridge."""
+        try:
+            super().close()
+        finally:
+            close_env = getattr(self._primitives.env, "close", None)
+            if close_env is not None:
+                close_env()
+
     def solved(self) -> bool:
         """Return the operator-confirmed Flash replay outcome."""
         return self._flash_solved

@@ -144,7 +144,12 @@ def dump_state(
         elapsed_s=elapsed_s,
     ) as step:
         main_image = observation.get("main_images")
-        if main_image is not None:
+        wrist_image = observation.get("wrist_images")
+        if wrist_image is not None:
+            state.save("wrist.png", wrist_image, step=step)
+            if main_image is not None:
+                state.save("camera.png", main_image, step=step)
+        elif main_image is not None:
             state.save("wrist.png", main_image, step=step)
         extra_image = observation.get("extra_view_images")
         if extra_image is not None:
@@ -154,7 +159,10 @@ def dump_state(
             state.save("camera.png", extra_array, step=step)
         main_depth = observation.get("main_depths")
         if main_depth is not None:
-            state.save("wrist_depth.npy", main_depth, step=step)
+            state.save("camera_depth.npy", main_depth, step=step)
+        wrist_depth = observation.get("wrist_depths")
+        if wrist_depth is not None:
+            state.save("wrist_depth.npy", wrist_depth, step=step)
         extra_depth = observation.get("extra_view_depths")
         if extra_depth is not None:
             depth_array = np.asarray(extra_depth)

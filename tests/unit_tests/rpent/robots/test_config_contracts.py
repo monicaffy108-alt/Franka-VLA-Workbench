@@ -23,12 +23,13 @@ from robots.dual_franka.runtime_config import (
     DEFAULT_CONFIG as DUAL_FRANKA_DEFAULT_CONFIG,
 )
 from robots.franka.runtime_config import (
-    DEFAULT_CONFIG as FRANKA_CONFIG,
+    get_robot_config_path as get_dual_franka_robot_config_path,
 )
 from robots.franka.runtime_config import (
-    get_robot_config_path,
-    set_robot_config_path,
+    set_robot_config_path as set_dual_franka_robot_config_path,
 )
+from robots.franka.site_config import DEFAULT_CONFIG as FRANKA_CONFIG
+from robots.franka.site_config import get_robot_config_path, set_robot_config_path
 from rpent.robots import get_robot_spec
 from rpent.utils.config import get_memory_dir
 
@@ -348,36 +349,54 @@ def test_robotwin_rejects_conflicting_cuda_routes() -> None:
         get_robot_spec("robotwin").parse_config(args)
 
 
-@pytest.mark.parametrize(
-    ("robot_name", "packaged_default"),
-    [
-        ("franka", FRANKA_CONFIG),
-        ("dual_franka", DUAL_FRANKA_DEFAULT_CONFIG),
-    ],
-)
-def test_robot_config_flag_is_recorded_at_parse_time(
-    robot_name: str,
-    packaged_default: Path,
+def test_franka_robot_config_flag_restores_rlinf_calibration_validation(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Isolate `~` so the packaged default's easy_handeye YAML paths are
-    # deterministically missing and the fail-fast check kicks in.
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
-    calib = tmp_path / "calib.yaml"
-    calib.write_text("parameters: {}\ntransformation: {}\n")
+    calibration = tmp_path / "calib.yaml"
+    calibration.write_text("parameters: {}\ntransformation: {}\n")
     custom = tmp_path / "robot.yaml"
-    custom.write_text(f"perception:\n  calibration:\n    external: {calib}\n")
-    args = _parser(robot_name).parse_args(["--robot-config", str(custom)])
+    custom.write_text(f"perception:\n  calibration:\n    external: {calibration}\n")
+    args = _parser("franka").parse_args(["--robot-config", str(custom)])
     try:
-        get_robot_spec(robot_name).parse_config(args)
+        get_robot_spec("franka").parse_config(args)
         assert get_robot_config_path() == custom
-
-        # The packaged defaults reference on-robot easy_handeye YAMLs: parse
-        # fails fast, but only after the default config path is recorded.
-        args = _parser(robot_name).parse_args([])
+        args = _parser("franka").parse_args([])
         with pytest.raises(ValueError, match="easy_handeye"):
-            get_robot_spec(robot_name).parse_config(args)
-        assert get_robot_config_path() == packaged_default
+            get_robot_spec("franka").parse_config(args)
+        assert get_robot_config_path() == FRANKA_CONFIG
     finally:
         set_robot_config_path(None)
+
+
+def test_droid_policy_configuration_does_not_require_camera_calibration(
+    tmp_path: Path,
+) -> None:
+    custom = tmp_path / "droid.yaml"
+    custom.write_text("robot: {backend: pi05_droid}\n")
+    args = _parser("franka").parse_args(["--robot-config", str(custom)])
+    try:
+        config = get_robot_spec("franka").parse_config(args)
+        assert config.recipe_tag == "franka_t0"
+        assert get_robot_config_path() == custom
+    finally:
+        set_robot_config_path(None)
+
+
+def test_dual_franka_robot_config_flag_keeps_calibration_validation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    custom = tmp_path / "robot.yaml"
+    custom.write_text("perception: {calibration: {}}\n")
+    args = _parser("dual_franka").parse_args(["--robot-config", str(custom)])
+    try:
+        get_robot_spec("dual_franka").parse_config(args)
+        assert get_dual_franka_robot_config_path() == custom
+        args = _parser("dual_franka").parse_args([])
+        with pytest.raises(ValueError, match="easy_handeye"):
+            get_robot_spec("dual_franka").parse_config(args)
+        assert get_dual_franka_robot_config_path() == DUAL_FRANKA_DEFAULT_CONFIG
+    finally:
+        set_dual_franka_robot_config_path(None)

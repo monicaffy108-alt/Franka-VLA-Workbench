@@ -23,7 +23,14 @@ from types import ModuleType, SimpleNamespace
 import gymnasium as gym
 import numpy as np
 
-from robots.franka.runtime_config import load_runtime_config
+from robots.franka.native_server import NativeFacade
+from robots.franka.robot_spec import FRANKA_DASHBOARD_SPEC, get_robot_spec
+from robots.franka.runtime_config import (
+    DEFAULT_CONFIG,
+    get_robot_config_path,
+    load_runtime_config,
+    set_robot_config_path,
+)
 
 
 def test_franka_uses_rpent_owned_robot_config(fake_rlinf_realworld_modules):
@@ -136,3 +143,41 @@ def test_camera_metadata_matches_current_rlinf_crop(
         [0.0, 160.0, 64.0],
         [0.0, 0.0, 1.0],
     ]
+
+
+def test_franka_site_config_path_is_rpent_owned(tmp_path: Path) -> None:
+    custom = tmp_path / "robot.yaml"
+    custom.write_text("robot: {backend: pi05_droid}\n")
+    try:
+        set_robot_config_path(custom)
+        assert get_robot_config_path() == custom
+    finally:
+        set_robot_config_path(None)
+    assert get_robot_config_path() == DEFAULT_CONFIG
+
+
+def test_native_facade_exposes_every_rpent_motion_tool() -> None:
+    assert NativeFacade._METHODS == (
+        "get_env_meta",
+        "reset",
+        "get_robot_state",
+        "get_observation",
+        "get_camera_meta",
+        "move_delta",
+        "rotate_delta",
+        "set_gripper",
+        "chunk_step",
+    )
+
+
+def test_dashboard_and_robot_spec_keep_complete_tool_surface() -> None:
+    assert FRANKA_DASHBOARD_SPEC["primitives"] == (
+        "move_delta",
+        "rotate_delta",
+        "open_gripper",
+        "close_gripper",
+        "vla_grasp",
+    )
+    spec = get_robot_spec()
+    assert spec.run_flash is not None
+    assert spec.init_runtime is not None

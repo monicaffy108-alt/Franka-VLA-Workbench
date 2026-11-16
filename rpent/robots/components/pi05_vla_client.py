@@ -119,6 +119,26 @@ def _batch_views(v):
     raise ValueError(f"expected [H,W,3] or [N,H,W,3] image, got shape {arr.shape}")
 
 
+def _encode_obs_droid(env_obs: dict) -> dict:
+    """Single-Franka external + wrist views to official OpenPI DROID inputs."""
+    external = np.asarray(env_obs["main_images"])
+    wrist = np.asarray(env_obs.get("wrist_images"))
+    states = np.asarray(env_obs["states"], dtype=np.float32)
+    if external.ndim != 3 or external.shape[-1] != 3:
+        raise ValueError("DROID external image must be RGB [H,W,3]")
+    if wrist.ndim != 3 or wrist.shape[-1] != 3:
+        raise ValueError("DROID wrist image must be RGB [H,W,3]")
+    if states.shape != (8,) or not np.isfinite(states).all():
+        raise ValueError("DROID state must be finite [8] = 7 joints + gripper")
+    return {
+        "observation/exterior_image_1_left": external.astype(np.uint8),
+        "observation/wrist_image_left": wrist.astype(np.uint8),
+        "observation/joint_position": states[:7],
+        "observation/gripper_position": states[7:],
+        "prompt": str(env_obs.get("task_descriptions") or ""),
+    }
+
+
 def _encode_obs_franka(env_obs: dict) -> dict:
     """Single-Franka obs → openpi batched wire obs.
 
@@ -204,6 +224,7 @@ _ENCODE_OBS: dict[str, Any] = {
     "libero": _encode_obs_libero,
     "robodojo": _encode_obs_robodojo,
     "franka": _encode_obs_franka,
+    "droid": _encode_obs_droid,
     "dual_franka": _encode_obs_dual_franka,
     "yam": _encode_obs_yam,
 }
@@ -232,18 +253,40 @@ class Pi05VLAClient(BaseVLAClient):
 
     # ---- obs encode (symmetric with server decode_obs_<name>) ----
 
+    @property
+    def embodiment(self) -> str:
+        """Return the explicitly selected observation/action embodiment."""
+        return self._embodiment
+
     def encode_obs(self, env_obs: dict) -> dict:
         """Dispatch to the embodiment's encoder from ``_ENCODE_OBS``."""
         return _ENCODE_OBS[self._embodiment](env_obs)
 
     def status(self, *, timeout_s: float = 10) -> dict[str, Any]:
         """Query prediction chunk length from a server supporting ``vla.status``."""
-        return self._client.call("vla.status", timeout_s=timeout_s)
+        status = self._client.call("vla.status", timeout_s=timeout_s)
+        if self._embodiment == "droid":
+            if status.get("action_chunk") != 15:
+                raise ValueError("DROID server must predict 15 actions")
+            if status.get("embodiment", "droid") != "droid":
+                raise ValueError("VLA server embodiment does not match droid")
+        return status
 
     # ---- inference ----
 
     def predict(self, env_obs: dict, options: dict | None = None) -> np.ndarray:
         """Encode obs, request ``vla.predict``, strip batch dim, return ``[chunk, action_dim]``."""
         openpi_obs = self.encode_obs(env_obs)
+        if self._embodiment == "droid":
+            self.status()
         actions = np.asarray(super().predict(openpi_obs, options))
+        if self._embodiment == "droid":
+            if actions.shape != (1, 15, 8):
+                raise ValueError(
+                    f"DROID prediction must have wire shape [1, 15, 8], got {actions.shape}"
+                )
+            if actions.dtype.kind not in "fiu" or not np.isfinite(actions).all():
+                raise ValueError(
+                    "DROID prediction must contain only finite numeric actions"
+                )
         return actions[0]

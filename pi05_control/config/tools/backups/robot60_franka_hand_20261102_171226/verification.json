@@ -1,0 +1,71 @@
+{
+  "robot_ip": "172.16.0.60",
+  "checks": {
+    "m_ee": {
+      "max_difference": 2.248652974934373e-08,
+      "tolerance": 0.0001,
+      "passed": true
+    },
+    "F_x_Cee": {
+      "max_difference": 1.3386692726546912e-09,
+      "tolerance": 1e-05,
+      "passed": true
+    },
+    "I_ee": {
+      "max_difference": 1.0819434088880052e-07,
+      "tolerance": 1e-06,
+      "passed": true
+    },
+    "F_T_NE": {
+      "max_difference": 5.006790149142404e-09,
+      "tolerance": 1e-05,
+      "passed": true
+    },
+    "F_T_EE": {
+      "max_difference": 5.006790149142404e-09,
+      "tolerance": 1e-05,
+      "passed": true
+    }
+  },
+  "all_passed": true,
+  "mass_kg": 1.009855031967163,
+  "center_of_mass_m": [
+    0,
+    -0.0059631927870213985,
+    0.06071510538458824
+  ],
+  "inertia": [
+    0.0016574927140027285,
+    4.0708632695896085e-06,
+    0,
+    4.0708632695896085e-06,
+    0.0020676194690167904,
+    5.6551409215899184e-05,
+    0,
+    5.6551409215899184e-05,
+    0.0015629271510988474
+  ],
+  "F_T_EE": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0.17399999499320984,
+    1
+  ],
+  "has_errors": false,
+  "robot_mode": 0,
+  "motion_sent": false,
+  "franka_hand_native_backup": "pi05_control/config/tools/backups/robot60_franka_hand_20261102_171226/franka_hand.desk.json",
+  "rounding": "Ixz/Izx 1.0819434e-7 rounded to zero to avoid old Desk scientific notation bug; original bridge tolerance unchanged."
+}

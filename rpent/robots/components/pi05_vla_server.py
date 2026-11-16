@@ -89,6 +89,17 @@ PI05_EMBODIMENTS: dict[str, dict] = {
             "detach_critic_input": True,
         },
     },
+    "droid": {
+        "num_action_chunks": 15,
+        "action_dim": 8,
+        "use_proprio": True,
+        "official_openpi": True,
+        "openpi": {
+            "config_name": "pi05_droid",
+            "action_chunk": 15,
+            "action_env_dim": 8,
+        },
+    },
     "libero": {
         "num_action_chunks": 5,
         "action_dim": 7,
@@ -205,6 +216,27 @@ class Pi05VLAFacade(BaseVLAFacade):
         self._embodiment = embodiment
         super().__init__()
 
+        if embodiment == "droid":
+            if not model_path:
+                raise ValueError(
+                    "droid requires --model-path pointing to an OpenPI checkpoint"
+                )
+            from openpi.policies.policy_config import create_trained_policy
+            from openpi.training import config as openpi_config
+
+            t0 = time.time()
+            logger.info(
+                "loading official OpenPI Pi0.5-DROID checkpoint: %s", model_path
+            )
+            self._official_policy = create_trained_policy(
+                openpi_config.get_config("pi05_droid"),
+                model_path,
+                pytorch_device="cuda",
+            )
+            self._action_chunk = 15
+            logger.info("official Pi0.5-DROID ready in %.1fs", time.time() - t0)
+            return
+
         from rlinf.models.embodiment.openpi import get_model
 
         platform = PI05_ROBOT_PLATFORMS.get(embodiment)
@@ -238,7 +270,10 @@ class Pi05VLAFacade(BaseVLAFacade):
 
     def get_status(self) -> dict:
         """Return prediction chunk length for client-side action validation."""
-        return {"action_chunk": self._action_chunk}
+        status = {"action_chunk": self._action_chunk}
+        if self._embodiment == "droid":
+            status["embodiment"] = "droid"
+        return status
 
     def get_model_meta(self) -> dict:
         """Return YAM policy identity separately from framework readiness."""
@@ -254,6 +289,10 @@ class Pi05VLAFacade(BaseVLAFacade):
         The caller (client) is responsible for encoding env-native obs into
         the openpi wire format (see ``Pi05VLAClient.encode_obs``).
         """
+        if self._embodiment == "droid":
+            result = self._official_policy.infer(obs)
+            return np.asarray(result["actions"], dtype=np.float32)[None, ...]
+
         mode = (options or {}).get("mode", "eval")
         with torch.no_grad():
             actions, _ = self._model.predict_action_batch(obs, mode=mode)
