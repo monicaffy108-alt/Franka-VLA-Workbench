@@ -12,6 +12,95 @@
 
 RPent 可以通过 RLinf 的 ``RealWorldEnv`` worker 控制单台 Franka 机械臂。
 
+完成本页的原生控制器与标定配置后，可按 :doc:`franka_quest_collection` 使用
+Meta Quest 3 遥操作，并采集 Kinect/D405 双视角 RGB-D 示教数据。
+
+
+pi0.5-DROID 底层策略
+----------------------------------------
+
+pi0.5-DROID 是 RPent 内部的底层策略，不替代上层规划器、工具、记忆、Flash 或评测。
+RLinf ``RealWorldEnv`` worker、Franky 控制器、原有安装依赖和 ``example.yaml`` 均保留。
+``pi05_control/`` 只新增 DROID 策略所需的执行支持；现有
+``robots.franka.env_server`` 根据 ``robot.backend`` 选择执行实现。
+不要让 RLinf/Franky 和原生 Bridge 同时控制同一台机械臂。
+
+原生执行链可复制 ``robots/franka/config/pi05_droid.example.yaml``，或使用经过审核的
+站点配置，例如 ``robots/franka/config/robot3.yaml``。保持
+``robot.backend: pi05_droid``，并将 ``vla.model_path`` 指向真实的 pi0.5-DROID
+checkpoint。RPent 统一管理内部 Env 和策略组件，不要求手动拼装另一个应用。
+独立服务端点仅作为部署覆盖选项保留；``--vla-model-path`` 可覆盖 YAML 中的模型路径。
+
+完整运行链路为::
+
+   RPent 规划器 / 记忆 / 工具
+     -> vla_grasp -> pi0.5-DROID 底层策略 -> Env.chunk_step
+     -> NativeBackend -> BridgeClient -> robolab_pi05_franka_bridge
+     -> libfranka + Robotiq 2F-85
+
+``move_delta``、``rotate_delta``、``open_gripper`` 和 ``close_gripper`` 仍通过同一个
+已配置的 Env 执行后端完成。观测、相机元数据、几何工具、Flash 和运行记录均保留。
+DROID 推理只使用两个 RGB 视角（RealSense 腕部相机和 Kinect 固定外部相机）及关节、
+夹爪状态，不要求相机外参或手眼标定；几何反投影和基于几何的 Flash 仍需要相应的
+深度数据及标定。
+
+启用原生执行前先编译新增 Bridge::
+
+   cmake -S pi05_control -B build/pi05_control \
+     -DPI05_WITH_FRANKA=ON
+   cmake --build build/pi05_control -j2
+   ctest --test-dir build/pi05_control --output-on-failure
+
+RoboLab 力矩控制 Bridge 和 Robotiq SDK 使用仓库内固定版本；Ruckig 和 JSON
+依赖也已随代码提供。真机编译需要兼容的 libfranka 开发包。
+``robolab_pi05_franka_bridge`` 是 RPent 唯一的 C++ Bridge 构建目标，
+不再构建独立的旧 libmodbus 后端。
+``-DPI05_WITH_FRANKA=OFF`` 用于离线 mock/core 编译。提供真实 checkpoint 并审核站点
+配置后，可由 RPent 自行启动内部 Env 和策略服务::
+
+   rpent --robot franka --planner codex --task-id 0 \
+     --robot-config robots/franka/config/robot3.yaml \
+     --robot-ip 172.16.0.40 \
+     --vla-model-path /path/to/pi05-droid-checkpoint
+
+``robot3.yaml`` 要求启动时传入 ``--robot-ip``，覆盖仅在当前进程生效，不会改写
+YAML。独立入口 ``robots/franka/start_native.sh`` 也支持此参数。
+``--print-config`` 只解析配置，不连接硬件；正常启动保持禁止运动，显式添加
+``--enable-motion`` 后才会在站点参数通过验证时进入硬件保持模式，同时初始化夹爪。
+RoboLab 配置为 ``pi05_control/config/bridge.robolab.example.json``，来源哈希记录在
+``_source`` 中，本机 Robotiq 标定与硬件验证仍不可省略。CPU 绑定沿用 RoboLab 的
+``PI05_CONTROL_CPU`` 控制线程机制，不对整个进程绑核。
+
+笛卡尔原语复用独立仓库
+``heinrich-150:/home/heinrich/roboLab/src/cartesian_control`` 中的原始
+``CartesianController``。正常 CMake 构建会生成 ``robolab_cartesian_plan``，
+需要 Eigen3。规划器在锁存关节目标上计算增量，并与 FCI 起始 Jacobian 核对；
+规划完成后固定发送绝对关节终点，不因实测滞后反复重建终点。
+关节限制、看门狗和进度保护均保留。TCP 的 XYZ/RPY 范围检查由
+``workspace.enforce_tcp_limits`` 控制，默认 ``true``。本机 ``robot3.yaml``
+设为 ``false``，与 RoboLab 仅配置关节边界的方式一致；仍校验命令目标及模型路径
+位姿，但不再限制 TCP 的盒状活动范围。单臂 Flash 使用同一开关，双臂工作空间
+检查不受影响。修改后需重启 Env 才会生效。
+关节限位和碰撞阈值不提供工作台或障碍物禁入区。离线模型收敛不代表真机轨迹精度
+或各轴同步跟踪已经通过验证。
+
+Bridge 状态提供关节参考及力矩诊断字段： ``q_reference``、 ``tau_command``、
+``tau_J_d`` 和 ``tau_ext_hat_filtered``。笛卡尔原语在位姿误差持续没有可测改善时，
+按 ``native_control.cartesian_progress_timeout_s`` （默认 1.0 秒）停止。
+此进度保护独立于总超时，不提高控制增益或运动上限。
+
+原生 Env 默认禁止运动。导入的 RoboLab 配置沿用原仓库 Robotiq 全开/全闭位置值
+``3`` 和 ``227``，串口则使用本机连接的 USB 适配器。这些是复用的参考值，
+不是本机重新实测的标定结果。启用控制前仍须核验安装的 Desk 工具、负载和夹爪行为；
+原驱动要求 ``gACT=1``、``gSTA=3``、``gFLT=0`` 才允许控制。认领 Bridge 后会先保持机械臂和夹爪，
+待工具请求目标且初始保持状态得到确认后才恢复跟踪。必须在现场验证负载、惯量、关节和工作空间限制、
+Robotiq 端点、看门狗及急停行为之前，保持 Bridge ``hardware_verified: false``。
+规划器不能修改硬件配置或启用运动。未配置 checkpoint
+时，RPent 保留原语及观测工具，``vla_grasp`` 会明确报告策略不可用。未新增自动恢复或
+回零行为。已有操作员 Dashboard 仍可连接独立管理的原生 Env；其显式运动开关不属于
+规划器工具。
+
+
 安装
 ----
 
@@ -91,7 +180,7 @@ RPent 提供了一个使用 VLA 抓取物品的演示。任务 ``1`` 提供 ``vl
      --planner claude_code --model claude-opus-4-8 \
      --robot-config robots/franka/config/example.yaml
 
-目前 VLA 服务需要单独部署。若未设置 ``--vla-endpoint``，解析式运动和夹爪工具仍然可用，但 ``vla_grasp`` 会抛出运行时错误。
+可用 ``--vla-endpoint`` 连接已有推理服务，或配置 ``vla.model_path`` / ``--vla-model-path``，由 RPent 管理底层策略。两者均未配置时，解析式运动和夹爪工具仍然可用，但 ``vla_grasp`` 会抛出运行时错误。
 
 工具与状态产物
 --------------
@@ -152,11 +241,12 @@ Franka Flash 任务卡
      --molmo-endpoint http://localhost:9000
 
 双臂使用 ``--robot dual_franka`` 及相应任务卡和配置。按机器人部署文档配置 Env/VLA
-端点；含 ``vla_grasp`` 的单臂任务卡需要 ``--vla-endpoint``。回放在驱动初始化
+端点或由 RPent 管理的策略；含 ``vla_grasp`` 的单臂任务卡需要配置 checkpoint 或提供
+``--vla-endpoint``。回放在驱动初始化
 （可能复位机器人）前、执行前请求确认，结束后由操作员判定任务是否成功。
 本模式不能与 ``--interactive``、``--dashboard``、``--explore`` 同用。
 
-像素或深度无效、目标超出工作空间、运动过大、原语执行失败都会停止回放。
+像素或深度无效、目标违反已启用的工作空间边界、运动过大、原语执行失败都会停止回放。
 左臂工作空间检查使用左臂基座坐标系。RPC 成功不代表任务成功，最终结果由操作员
 确认。``flash_outcome.json`` 和 ``flash_recipe.jsonl`` 保存结果和已下发动作。
 
@@ -201,6 +291,69 @@ Codex 复用已有的模型/provider 配置和文件登录，来加载介入的a
 
 每次尝试保存到对应步骤的 ``flash_grounding.json``。Agent 请求可能产生模型费用，
 当前设置的超时时间为 90 秒；Agent 选点请求产生的 token 不计入 Flash 规划器的统计。
+
+本地 Panda 工作站连接远端 pi0.5-DROID 策略
+-------------------------------------------
+
+原生 Panda/Robotiq 站点配置可连接 SSH 主机 ``3090`` 上已有的推理服务，
+不在本地加载权重。该主机须支持非交互 SSH 登录，并在远端回环地址的
+``8220`` 端口提供 DROID HTTP RPC 服务。本地 ``8220`` 端口须空闲。
+
+.. code-block:: bash
+
+   cd /home/chiangkaishek/RPent
+   robots/franka/start_vla_tunnel.sh --start
+   robots/franka/start_vla_tunnel.sh --status
+   # 终端 1：启动未使能运动的 Env，不打开硬件控制桥。
+   robots/franka/start_native.sh --robot-ip 172.16.0.40 --port 8770
+   # 终端 2：Dashboard 连接已有的 Env 和策略服务。
+   robots/franka/start_dashboard.sh --robot-ip 172.16.0.40
+
+启动 Dashboard 前，将 ``robots/franka/config/planner.local.example.yaml``
+复制为 ``planner.local.yaml``，手动填写中转站的 ``provider``、``model``、
+``base_url`` 与 ``api_key``，并执行 ``chmod 600``。Git 会忽略该本地文件。
+启动器固定使用 ``openai`` provider 对接 OpenAI Responses API，并将推理强度设置为
+``xhigh``。密钥只通过 ``OPENAI_API_KEY`` 环境变量传给 API Planner，不会放入命令行。
+
+打开 ``http://127.0.0.1:8771/``。启动脚本传入
+``--vla-endpoint http://127.0.0.1:8220``，本地 ``vla.model_path`` 保持未设置。
+启动 Dashboard 不会使能运动。真机执行前，须确认实际腕部与固定外部相机的角色，
+启动图像服务并验证新鲜观测。合成观测推理返回有限的 ``[15, 8]`` 动作，
+只能证明模型接口可用，不能证明硬件执行、标定精度或任务成功。
+不得用零图像或重复视角代替缺失的相机图像。
+
+Franka 面板中的“重新连接 Franka”会记录当前运动使能状态、停止当前控制、重启固定的
+``rpent-native.service``，并等待 Env 恢复。重连前已启用运动时，重连完成后会恢复
+启用；重连前未启用或无法读取状态时保持禁用。恢复仍受硬件配置和实时反馈检查约束。
+此按钮要求 Native Env 由该用户级 systemd unit 托管。
+
+运行 ``robots/franka/start_vla_tunnel.sh --stop`` 仅关闭此专用隧道。
+脚本不会启动、重启或关闭远端模型进程。
+
+DROID 动作换算与重观测周期
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+原生后端通过 ``native_control.droid_actions`` 选择
+``droid_normalized_joint_velocity_local_limits_v1`` 契约，
+``frequency_hz: 15.0``，``execution_horizon: 8``（整数 1–8）。每步计算
+``v=clip(action,-1,1)*min(3.0,max_velocity)``，再计算
+``q_target=clip(q_measured+v/15,joint_lower,joint_upper)``。
+当前桥接限速对应 J1–J4 每步最多 0.02 rad，J5–J7 每步最多 0.0266667 rad。
+笛卡尔规划的 ``joint_delta_scale`` 独立保留。夹爪通道仍为连续位置，
+0 为打开、1 为闭合，不设置二值阈值。
+
+客户端要求有限的 ``[15,8]`` 预测，检查服务声明的动作块长度，
+并拒绝与 DROID 冲突的 embodiment。旧服务若没有声明 embodiment，
+状态检查不能验证远端模型身份或动作语义。
+Env 每轮最多执行前八步并返回新观测，``vla_grasp`` 丢弃剩余步骤后重新预测。
+八步执行约 0.53 秒，另需加上观测和推理耗时。该换算不改变底层力矩增益、
+参考限速，也不保证真机跟踪精度。
+
+运行 ``python -m robots.franka.droid_shadow --help`` 查看无硬件控制的回放方式。
+NPZ 观测需包含外部和腕部 RGB 图像、实测关节及归一化夹爪位置。
+``--actions`` 使用保存的策略输出；``--vla-endpoint`` 显式请求模型推理。
+两种方式都只根据同一份关节观测生成假想目标，须在真机动作验证前完成离线及真实观测
+shadow 检查。
 
 停止运行
 ------------

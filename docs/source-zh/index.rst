@@ -116,6 +116,7 @@ RPent（Recursive Physical Agent）是一个开源框架，用于构建在与物
    :caption: 真实机器人
 
    单臂 Franka <rst_source/real_world_robots/franka>
+   Franka Quest 3 数据采集 <rst_source/real_world_robots/franka_quest_collection>
    双臂 Franka <rst_source/real_world_robots/dual_franka>
    YAM <rst_source/real_world_robots/yam>
    SO-101 <rst_source/real_world_robots/so101>

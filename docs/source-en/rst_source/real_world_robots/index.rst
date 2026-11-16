@@ -12,6 +12,8 @@ Choose a platform for installation and usage instructions.
      - Contents
    * - :doc:`franka`
      - Single-arm Franka deployment and operation.
+   * - :doc:`franka_quest_collection`
+     - Meta Quest 3 teleoperation and Kinect/D405 RGB-D collection.
    * - :doc:`dual_franka`
      - Dual-arm Franka installation, calibration, and operation.
    * - :doc:`yam`

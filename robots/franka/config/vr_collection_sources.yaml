@@ -1,0 +1,11 @@
+robolab_collecting_pipeline:
+  url: https://github.com/FrancisCheng777/robolab-collecting-pipeline.git
+  commit: ff8d0c428b436413d22a69a3bd073dcff1c08ecd
+  checkout: third_party/robolab-collecting-pipeline
+
+open_teach:
+  url: https://github.com/aadhithya14/Open-Teach.git
+  commit: 32a7d44b33953066ff27312a7b2b4c294f4f52c5
+  checkout: third_party/Open-Teach
+  quest_apk: VR/APK/SingleArmBot.apk
+  quest_apk_sha256: 5a4547e24d4bd20b9b54ee19fdba6c858ab945bbb4730427d56a1c650ee93b98

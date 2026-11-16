@@ -116,6 +116,7 @@ Choose an environment: :doc:`LIBERO <rst_source/simulators/libero>`, :doc:`RoboC
    :caption: Real-World Robots
 
    Single-Arm Franka <rst_source/real_world_robots/franka>
+   Franka Quest 3 Collection <rst_source/real_world_robots/franka_quest_collection>
    Dual-Arm Franka <rst_source/real_world_robots/dual_franka>
    YAM <rst_source/real_world_robots/yam>
    SO-101 <rst_source/real_world_robots/so101>

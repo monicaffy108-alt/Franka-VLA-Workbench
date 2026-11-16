@@ -12,6 +12,8 @@
      - 内容
    * - :doc:`franka`
      - 单臂 Franka 的部署与运行。
+   * - :doc:`franka_quest_collection`
+     - Meta Quest 3 遥操作与 Kinect/D405 RGB-D 采集。
    * - :doc:`dual_franka`
      - 双臂 Franka 的安装、标定与运行。
    * - :doc:`yam`
