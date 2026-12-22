@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <stdexcept>
 #include <string>
+#include <limits>
 #include <nlohmann/json.hpp>
 #include <ruckig/ruckig.hpp>
 
@@ -44,6 +45,7 @@ struct Config {
   std::array<double, 6> force{};
   double command_timeout{}, state_timeout{}, gripper_max{}, gripper_speed{}, gripper_force{}, deadband{};
   double max_feedback_gap{.002};
+  double session_timeout{1.0}, gripper_timeout{.5};
   bool robolab_torque{false};
   std::uint64_t state_lag{};
   explicit Config(json value) : raw(std::move(value)) {
@@ -69,6 +71,8 @@ struct Config {
       if (!std::isfinite(lower[i]) || !std::isfinite(upper[i]) || lower[i] >= upper[i])
         throw std::invalid_argument("invalid joint bounds");
     command_timeout = positive(raw.at("command_timeout_s").get<double>(), "command_timeout_s");
+    session_timeout = positive(raw.value("session_timeout_s", 1.0), "session_timeout_s");
+    if (session_timeout < .6 || session_timeout > 5.) throw std::invalid_argument("session timeout must be in [0.6, 5] seconds");
     state_timeout = positive(raw.at("state_timeout_s").get<double>(), "state_timeout_s");
     if (command_timeout > 1 || state_timeout > .2) throw std::invalid_argument("unsafe watchdog timeout");
     state_lag = raw.at("max_state_sequence_lag").get<std::uint64_t>();
@@ -110,7 +114,18 @@ struct Config {
 };
 
 enum class CommandMode { Track, Hold, Home };
-struct Command { Joints target{}; double received_s{}, width{}; std::uint64_t sequence{}; CommandMode mode{CommandMode::Track}; };
+struct Command {
+  Joints target{}; double received_s{}, width{}; std::uint64_t sequence{};
+  CommandMode mode{CommandMode::Track};
+  std::array<std::array<double, 8>, 15> actions{};
+  std::size_t step_count{0};
+  std::uint64_t policy_session{0};
+  double reference_lead_rad{.05}, policy_wait_timeout_s{5.};
+  double period_s{1./15.}, timeout_s{15.}, progress_timeout_s{3.};
+  double joint_tolerance{.03}, gripper_tolerance{.003};
+  bool cartesian{false}, replaceable{false}; double duration_s{0}; Transform pose{};
+  double translation_tolerance{.005}, rotation_tolerance{.03};
+};
 struct State {
   Joints q{}, dq{};
   Transform O_T_EE{};

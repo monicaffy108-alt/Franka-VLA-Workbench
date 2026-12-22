@@ -1,0 +1,58 @@
+robot_ip: 172.16.0.60
+arm: single
+parameters:
+  eye_on_hand: false
+  robot_base_frame: franka_base_O
+  robot_effector_frame: franka_ee_O_T_EE
+  tracking_base_frame: kinect_color_rotated_0
+  tracking_marker_frame: robotiq_status_light
+transformation:
+  x: 0.4052630469311497
+  y: -0.5751269295191255
+  z: 0.4831870495226306
+  qx: -0.02738646395502914
+  qy: 0.8832601503951849
+  qz: 0.4680753648757847
+  qw: -0.00263459908075974
+camera_contract:
+  serial: '277805633947'
+  width: 640
+  height: 360
+  K:
+  - - 360.4573669433594
+    - 0
+    - 319.8333435058594
+  - - 0
+    - 360.4573669433594
+    - 179.83334350585938
+  - - 0
+    - 0
+    - 1
+  distortion_model: kinect_factory
+  distortion: []
+  rotate_deg: 0
+  optical_frame: kinect_color_rotated_0
+  intrinsics_pixel_transform: flip_y
+provenance:
+  method: wrist_mounted_red_light_fixed_offset_optimization
+  session: calibration_tools/sessions/kinect_gripper_light_20261116_150330
+  report: calibration_tools/sessions/kinect_gripper_light_20261116_150330/result_fixed_light_offset_18points.json
+  camera_moved_before_collection: true
+  fit_rms_px: 0.5782040474429818
+  fit_max_px: 0.8621130497718266
+  validation_rms_px: 1.263665494679727
+  validation_max_px: 1.9495244872235111
+  counts:
+    fit: 12
+    validation: 6
+  intrinsics_pixel_transform: flip_y
+  p_ee_light_m:
+  - 0.03491793123612822
+  - 0.001874214232723446
+  - -0.15639665845153336
+  convention: T_A_B maps B to A; camera coordinates use the Kinect factory intrinsic pixel frame; displayed image rows are flip_y.
+depth_correction:
+  additive_offset_m: -0.011445692930637186
+  method: known_z0_aruco_paper_multi_position_validation
+  report: calibration_tools/validation/kinect_aruco_z0_relocated_20261116/result.json
+  convention: corrected_depth_m = measured_depth_m + additive_offset_m

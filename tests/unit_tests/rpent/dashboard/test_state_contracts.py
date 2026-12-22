@@ -156,6 +156,42 @@ def test_dashboard_task_replacement_seals_input_and_resets_only_unique_runtime(
     assert second.request == {"mode": "place", "seed": 3}
 
 
+def test_plain_message_without_active_taskrun_names_the_task_command(
+    tmp_path: Path,
+) -> None:
+    state = _ready_state(tmp_path)
+
+    with pytest.raises(InteractionUnavailableError, match=r"/rpent-task <mode> <seed>"):
+        state.submit_input("move the blue block")
+
+
+def test_plain_message_during_task_replacement_reports_the_pending_switch(
+    tmp_path: Path,
+) -> None:
+    state = _ready_state(tmp_path)
+    _claim_started_task(state)
+    state.set_planner_activity("idle", accepting_input=True)
+    state.submit_input("/rpent-task place 3")
+
+    with pytest.raises(InteractionUnavailableError, match="replacement is pending"):
+        state.submit_input("keep going")
+
+
+def test_plain_message_after_taskrun_end_names_the_task_command(
+    tmp_path: Path,
+) -> None:
+    state = _ready_state(tmp_path)
+    _claim_started_task(state)
+    state.set_planner_activity("idle", accepting_input=True)
+    state.submit_input("try again")
+
+    state.complete_task(state="succeeded")
+
+    assert state.snapshot()["interaction"]["input_mode"] == "command_only"
+    with pytest.raises(InteractionUnavailableError, match=r"/rpent-task <mode> <seed>"):
+        state.submit_input("keep going")
+
+
 def test_dashboard_message_lifecycle_is_ordered_and_returns_detached_values(
     tmp_path: Path,
 ) -> None:

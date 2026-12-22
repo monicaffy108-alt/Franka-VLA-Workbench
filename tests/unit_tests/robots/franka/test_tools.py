@@ -164,17 +164,67 @@ def test_dump_state_saves_canonical_rgbd_artifacts(tmp_path: Path):
     assert view_camera_meta(state=state).data["camera_meta"]["depth_unit"] == "m"
 
 
-def test_vla_grasp_runs_bounded_chunks():
+@pytest.mark.parametrize("max_chunks, expected", [(None, 8), (3, 3), (20, 20)])
+def test_vla_grasp_runs_bounded_chunks(max_chunks, expected):
     env = FakeEnv()
     primitives = _primitives(env, model=FakeModel())
 
-    result_native = primitives.vla_grasp("pick up the cube", max_chunks=3)
+    kwargs = {} if max_chunks is None else {"max_chunks": max_chunks}
+    result_native = primitives.vla_grasp("pick up the cube", **kwargs)
     result = result_native.data
 
-    assert result["chunks_executed"] == 3
-    assert len(env.chunks) == 3
+    assert result["chunks_executed"] == expected
+    assert len(env.chunks) == expected
     # Obs is fetched once, then threaded from each chunk_step result.
     assert env.observation_calls == 1
+
+
+def test_vla_grasp_keeps_observations_out_of_planner_result(monkeypatch, tmp_path):
+    env = FakeEnv()
+    chunk_observation = env._obs()
+    chunk_observation["main_images"] = np.ones((224, 224, 3), dtype=np.uint8)
+    chunk_result = {
+        "ok": True,
+        "actions_executed": 15,
+        "observation": chunk_observation,
+        "terminated": False,
+        "truncated": False,
+    }
+    monkeypatch.setattr(env, "chunk_step", lambda actions: chunk_result)
+    observations = []
+
+    class RecordingModel:
+        def predict(self, observation, options=None):
+            observations.append(observation)
+            return np.zeros((15, 8), dtype=np.float32)
+
+    primitives = _primitives(env, model=RecordingModel())
+    result = primitives.vla_grasp("pick up the cube", max_chunks=2)
+
+    assert observations[1]["main_images"] is chunk_observation["main_images"]
+    assert "task_descriptions" not in chunk_observation
+    assert chunk_result["observation"] is chunk_observation
+    assert env.observation_calls == 1
+    assert result.data["chunks_executed"] == 2
+    assert result.data["last_chunk"] == {
+        "ok": True,
+        "actions_executed": 15,
+        "terminated": False,
+        "truncated": False,
+    }
+    assert "[truncated]" not in result.to_text()
+    state = EnvState(tmp_path)
+    dump_state(
+        primitives,
+        state,
+        command={"action": "vla_grasp"},
+        result=result.to_dict(),
+        elapsed_s=0.1,
+    )
+    snapshot = view_env_state(state=state)
+    assert snapshot.data["result"]["last_chunk"] == result.data["last_chunk"]
+    assert len(snapshot.images) == 2
+    assert "[truncated]" not in snapshot.to_text()
 
 
 def test_back_project_reads_rpent_state_artifacts(tmp_path: Path):
@@ -259,6 +309,59 @@ def test_back_project_applies_intrinsics_flip_y(tmp_path: Path):
     assert np.isclose(result["debug"]["point_camera"][1], 0.01)
 
 
+def test_back_project_applies_inverse_brown_conrady(tmp_path: Path):
+    rs = pytest.importorskip("pyrealsense2")
+    state = EnvState(tmp_path)
+    k_matrix = [[2, 0, 1.5], [0, 2, 1.5], [0, 0, 1]]
+    coeffs = [-0.05, 0.04, 0.001, -0.002, -0.01]
+    with state.record_step(
+        state={"raw_base_state": {"tcp_pose": [0, 0, 0, 0, 0, 0, 1]}}
+    ) as step:
+        state.save("wrist_depth.npy", np.full((4, 4), 0.5), step=step)
+        state.save(
+            "camera_meta.json",
+            {
+                "observation_camera_map": {"wrist": "wrist_cam"},
+                "cameras": {
+                    "wrist_cam": {
+                        "intrinsic_K": k_matrix,
+                        "raw_color_intrinsics": {
+                            "width": 4,
+                            "height": 4,
+                            "distortion_model": "distortion.inverse_brown_conrady",
+                            "coeffs": coeffs,
+                        },
+                    }
+                },
+            },
+            step=step,
+        )
+
+    config = tmp_path / "robot_config.yaml"
+    fixtures = Path(__file__).parent / "fixtures"
+    config.write_text(
+        "perception:\n"
+        "  calibration:\n"
+        f"    wrist: {fixtures / 'fr3_wrist_apriltag_ee_eye_on_hand.yaml'}\n"
+    )
+    set_robot_config_path(config)
+    try:
+        result = back_project(
+            row=0, col=0, camera="wrist", debug=True, state=state
+        ).data
+    finally:
+        set_robot_config_path(None)
+
+    intrinsics = rs.intrinsics()
+    intrinsics.width, intrinsics.height = 4, 4
+    intrinsics.fx, intrinsics.fy = 2, 2
+    intrinsics.ppx, intrinsics.ppy = 1.5, 1.5
+    intrinsics.model = rs.distortion.inverse_brown_conrady
+    intrinsics.coeffs = coeffs
+    expected = rs.rs2_deproject_pixel_to_point(intrinsics, [0, 0], 0.5)
+    assert np.allclose(result["debug"]["point_camera"], expected)
+
+
 def test_load_calibration_bundle_reads_easy_handeye_yamls(tmp_path: Path):
     config = tmp_path / "robot_config.yaml"
     fixtures = Path(__file__).parent / "fixtures"
@@ -313,3 +416,47 @@ def test_validate_calibration_sources_rejects_missing_yaml(tmp_path: Path):
             validate_calibration_sources()
     finally:
         set_robot_config_path(None)
+
+
+def test_view_env_state_labels_image_order_and_native_pixel_bounds(tmp_path):
+    state = EnvState(tmp_path)
+    with state.record_step(state={}):
+        state.save("camera.png", np.zeros((360, 640, 3), dtype=np.uint8))
+        state.save("wrist.png", np.full((480, 640, 3), 255, dtype=np.uint8))
+    result = view_env_state(state=state)
+    images = result.data["attached_images"]
+    assert [
+        (x["image_index"], x["camera"], x["width"], x["height"]) for x in images
+    ] == [(1, "third_person", 640, 360), (2, "wrist", 640, 480)]
+    assert images[0]["row_range"] == [0, 359]
+    assert images[1]["row_range"] == [0, 479]
+    assert all(x["col_range"] == [0, 639] for x in images)
+    assert result.images == [
+        state.load_bytes("camera.png"),
+        state.load_bytes("wrist.png"),
+    ]
+    assert "row=y increases downward" in result.data["image_coordinate_convention"]
+    assert (
+        "applies intrinsics_pixel_transform internally"
+        in result.data["image_coordinate_convention"]
+    )
+
+
+def test_vla_grasp_rechecks_cancellation_after_prediction():
+    env = FakeEnv()
+    cancelled = False
+
+    class Model:
+        def predict(self, observation, options=None):
+            nonlocal cancelled
+            cancelled = True
+            return np.zeros((15, 8), dtype=np.float32)
+
+    def check():
+        if cancelled:
+            raise RuntimeError("operator cancelled during inference")
+
+    primitives = _primitives(env, model=Model(), check_cancelled=check)
+    with pytest.raises(RuntimeError, match="operator cancelled"):
+        primitives.vla_grasp("pick up the cube", max_chunks=1)
+    assert env.chunks == []

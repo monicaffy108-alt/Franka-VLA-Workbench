@@ -1,0 +1,146 @@
+{
+  "schema": "rpent.kinect_rgb_depth_registration_check.v1",
+  "date": "2026-11-16",
+  "camera_serial": "277805633947",
+  "service": {
+    "endpoint": "http://127.0.0.1:8766/raw/base",
+    "binary": "build/calibration_tools/kinect_camera_service",
+    "command": "--serial 277805633947 --port 8766 --width 640 --height 360 --publish-fps 10 --rotate-deg 0",
+    "source_and_binary_mtime_match": true
+  },
+  "camera_contract": {
+    "width": 640,
+    "height": 360,
+    "K": [
+      [
+        360.4573669433594,
+        0,
+        319.8333435058594
+      ],
+      [
+        0,
+        360.4573669433594,
+        179.83334350585938
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "intrinsics_pixel_transform": "flip_y",
+    "depth_aligned_to_color": true,
+    "depth_scale": 0.001
+  },
+  "frames": [
+    {
+      "frame_number": 1474165,
+      "camera_timestamp_ms": 63271478.875,
+      "host_received_s": 1794810606.9711716
+    },
+    {
+      "frame_number": 1474168,
+      "camera_timestamp_ms": 63271579,
+      "host_received_s": 1794810607.074109
+    },
+    {
+      "frame_number": 1474174,
+      "camera_timestamp_ms": 63271779,
+      "host_received_s": 1794810607.2689152
+    },
+    {
+      "frame_number": 1474178,
+      "camera_timestamp_ms": 63271912.375,
+      "host_received_s": 1794810607.400249
+    },
+    {
+      "frame_number": 1474182,
+      "camera_timestamp_ms": 63272045.625,
+      "host_received_s": 1794810607.5342848
+    },
+    {
+      "frame_number": 1474190,
+      "camera_timestamp_ms": 63272312.25,
+      "host_received_s": 1794810607.8034487
+    },
+    {
+      "frame_number": 1474194,
+      "camera_timestamp_ms": 63272445.625,
+      "host_received_s": 1794810607.9384232
+    },
+    {
+      "frame_number": 1474198,
+      "camera_timestamp_ms": 63272579,
+      "host_received_s": 1794810608.0690691
+    },
+    {
+      "frame_number": 1474201,
+      "camera_timestamp_ms": 63272678.875,
+      "host_received_s": 1794810608.169634
+    },
+    {
+      "frame_number": 1474205,
+      "camera_timestamp_ms": 63272812.25,
+      "host_received_s": 1794810608.303253
+    },
+    {
+      "frame_number": 1474214,
+      "camera_timestamp_ms": 63273112.375,
+      "host_received_s": 1794810608.6000552
+    },
+    {
+      "frame_number": 1474218,
+      "camera_timestamp_ms": 63273245.625,
+      "host_received_s": 1794810608.736412
+    }
+  ],
+  "implementation_review": {
+    "registration": "libfreenect2::Registration with factory IR and color parameters",
+    "bigdepth_layout": "1920x1082 with one blank row above and below; service skips exactly the first 1920-float row and encodes 1920x1080",
+    "rgb_depth_sampling": "RGB and registered depth use identical nearest-neighbor resize and rotation coordinate formulas",
+    "important_semantics": "bigdepth stores the measured IR/depth-camera z at the corresponding color pixel; it is a registered depth raster, not a new independent color-camera range measurement"
+  },
+  "edge_alignment_search": {
+    "method": "Median of 12 synchronized RGB-D snapshots; compare RGB gradient magnitude against registered-depth discontinuities over shifts -18..18 pixels.",
+    "all_image_best_shift_px": {
+      "x": -1,
+      "y": 0
+    },
+    "regional_results_px": {
+      "left_person": {
+        "x": -1,
+        "y": 0
+      },
+      "center_table": {
+        "x": 0,
+        "y": -2
+      },
+      "right_robot": {
+        "x": -1,
+        "y": 0
+      }
+    },
+    "interpretation": "No evidence of a global 10-11 px registration error. Residual alignment is approximately 1 px horizontally and 0-2 px vertically at 640x360."
+  },
+  "table_plane_check": {
+    "candidate_pixels": 59044,
+    "robust_core_pixels": 40786,
+    "robust_depth_residual_median_mm": 26.3954,
+    "robust_depth_residual_mean_mm": 26.1798,
+    "robust_depth_residual_std_mm": 10.2342,
+    "red_point_expected_depth_m": 0.6477154,
+    "local_expected_depth_change_per_vertical_pixel_mm": -2.85,
+    "local_expected_depth_change_per_horizontal_pixel_mm": 0.0472,
+    "interpretation": "The broad table interior remains roughly 20-26 mm farther than the calibrated z=0 plane. A 0-2 px registration residual can explain at most about 0-6 mm locally, not the full axial bias."
+  },
+  "conclusion": {
+    "rgb_depth_extrinsic_status": "Factory registration appears operational and is not the principal cause of the 20-24 mm depth error.",
+    "likely_primary_issue": "Kinect V2 depth-scale/offset and scene-dependent ToF bias (including metal-table multipath), with normal small registration residuals as a secondary boundary effect.",
+    "do_not_apply": "Do not add the previously suspected 11 px vertical shift; that shift merely compensates the sloped-plane depth bias numerically and conflicts with real edge alignment."
+  },
+  "artifacts": {
+    "edge_overlay": "edge_overlay.png",
+    "rgb_median": "rgb_median.png",
+    "depth_visualization": "depth_median_visualization.png"
+  }
+}

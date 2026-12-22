@@ -1,0 +1,8 @@
+{
+  "schema": "rpent.kinect_red_point_multipoint_validation.v1",
+  "created_at_s": 1794815776.3577414,
+  "calibration": "robots/franka/config/calibration/kinect_v2_robot60_20261116.yaml",
+  "points": [
+    "point_001.json"
+  ]
+}

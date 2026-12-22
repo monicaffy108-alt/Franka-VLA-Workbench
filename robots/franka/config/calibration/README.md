@@ -46,7 +46,9 @@ the configured Desk tool must retain the recorded 174 mm ``F_T_EE`` transform.
 
 Kinect V2 depth is factory-registered into the color frame before resizing and
 rotation. D405 depth is aligned to color by librealsense. Both services publish
-lossless uint16 depth with an explicit scale, and RPent stores float32 meters for
-back-projection. Factory pinhole K with empty Kinect RGB distortion coefficients
+lossless uint16 depth with an explicit scale. RPent converts valid samples to
+float32 meters, then applies the calibration file's optional additive
+``depth_correction``; zero/invalid depth remains zero. The Kinect correction is
+measured on a known ``Z=0`` ArUco paper plane at multiple image positions. Factory pinhole K with empty Kinect RGB distortion coefficients
 remains the stream assumption, not a new intrinsic calibration. The pi0.5 RGB
 policy input and action semantics are unchanged.

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1210" height="850" viewBox="0 0 1210 850">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#374151"/>
+    </marker>
+    <style>
+      text { font-family: DejaVu Sans, Arial, sans-serif; fill: #111827; letter-spacing: 0; }
+      .small { font-size: 14px; }
+      .label { font-size: 17px; font-weight: 600; }
+      .dim { stroke: #374151; stroke-width: 1.5; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .guide { stroke: #6b7280; stroke-width: 1; stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+
+  <rect width="1210" height="850" fill="#f9fafb"/>
+  <text x="80" y="38" font-size="24" font-weight="700">1500 x 960 mm Dual Franka + Dual GELLO Layout</text>
+  <text x="80" y="61" class="small">Plan view. Origin is the front-left corner. All dimensions are millimetres.</text>
+
+  <!-- Table outline: x = 0..1500, y = 0..960; scale = 0.7 px/mm. -->
+  <rect x="80" y="80" width="1050" height="672" fill="#ffffff" stroke="#111827" stroke-width="3"/>
+  <text x="565" y="104" class="label">REAR EDGE</text>
+  <text x="558" y="781" class="label">FRONT / OPERATOR</text>
+
+  <!-- Under-table steel crossmembers at y = 830 and 610. -->
+  <line x1="80" y1="171" x2="1130" y2="171" stroke="#6b7280" stroke-width="12" opacity="0.32"/>
+  <line x1="80" y1="325" x2="1130" y2="325" stroke="#6b7280" stroke-width="12" opacity="0.32"/>
+  <text x="86" y="162" class="small">80 x 40 x 4 steel crossmember below tabletop</text>
+
+  <!-- Robot mounting plates: 300 x 300, centers (450,720), (1050,720). -->
+  <rect x="290" y="143" width="210" height="210" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <rect x="710" y="143" width="210" height="210" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <ellipse cx="395" cy="248" rx="66.5" ry="79.1" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <ellipse cx="815" cy="248" rx="66.5" ry="79.1" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="395" cy="248" r="5" fill="#1d4ed8"/>
+  <circle cx="815" cy="248" r="5" fill="#1d4ed8"/>
+  <text x="326" y="196" class="label">LEFT FRANKA</text>
+  <text x="746" y="196" class="label">RIGHT FRANKA</text>
+  <text x="326" y="337" class="small">plate center (450, 720)</text>
+  <text x="746" y="337" class="small">plate center (1050, 720)</text>
+  <line x1="395" y1="248" x2="395" y2="323" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="815" y1="248" x2="815" y2="323" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+  <text x="377" y="239" class="small">base</text>
+  <text x="797" y="239" class="small">base</text>
+
+  <!-- Center spacing dimension. -->
+  <line x1="395" y1="126" x2="815" y2="126" class="dim"/>
+  <line x1="395" y1="126" x2="395" y2="143" class="guide"/>
+  <line x1="815" y1="126" x2="815" y2="143" class="guide"/>
+  <text x="576" y="118" class="label">600</text>
+
+  <!-- Task area: x = 400..1100, y = 270..550. -->
+  <rect x="360" y="367" width="490" height="196" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-dasharray="9 6"/>
+  <text x="527" y="458" class="label">700 x 280 TASK AREA</text>
+  <text x="508" y="482" class="small">center (750, 410)</text>
+
+  <!-- GELLO single bases: nominal 150 x 200 footprint. -->
+  <rect x="377.5" y="591" width="105" height="140" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <rect x="727.5" y="591" width="105" height="140" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="3"/>
+  <circle cx="430" cy="661" r="5" fill="#15803d"/>
+  <circle cx="780" cy="661" r="5" fill="#15803d"/>
+  <text x="390" y="626" class="label">GELLO L</text>
+  <text x="740" y="626" class="label">GELLO R</text>
+  <text x="373" y="746" class="small">center (500, 130)</text>
+  <text x="720" y="746" class="small">center (1000, 130)</text>
+  <line x1="430" y1="661" x2="430" y2="716" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="780" y1="661" x2="780" y2="716" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+
+  <!-- Coordinate axes. -->
+  <circle cx="80" cy="752" r="5" fill="#111827"/>
+  <line x1="80" y1="752" x2="185" y2="752" stroke="#111827" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="80" y1="752" x2="80" y2="647" stroke="#111827" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="190" y="758" class="label">+X</text>
+  <text x="58" y="638" class="label">+Y</text>
+  <text x="88" y="774" class="small">(0,0)</text>
+
+  <!-- Legend and notes. -->
+  <rect x="855" y="386" width="255" height="174" fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="875" y="416" class="label">Orientation</text>
+  <line x1="877" y1="445" x2="927" y2="445" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow)"/>
+  <text x="940" y="451" class="small">all device fronts</text>
+  <text x="875" y="481" class="small">Keep all four base frames parallel</text>
+  <text x="875" y="506" class="small">for initial joint-to-joint teleoperation.</text>
+  <text x="875" y="537" class="small">No inward yaw during commissioning.</text>
+
+  <text x="80" y="820" class="small">Robot plates must transfer load into the table frame / floor anchors. The tabletop alone is not a structural mounting member.</text>
+</svg>

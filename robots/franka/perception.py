@@ -131,7 +131,10 @@ def back_project(
     ``row`` and ``col`` are required integer image coordinates. Use
     ``camera='third_person'`` for the external view or ``camera='wrist'`` for
     the wrist view. Do not call this tool until both pixel coordinates are
-    known from the corresponding image.
+    known from the corresponding image. Coordinates are zero-based pixels of
+    that displayed image: top-left origin, row=y downward, col=x rightward.
+    Do not normalize, resize, rotate, or pre-flip the coordinates. In particular,
+    intrinsics_pixel_transform='flip_y' is handled inside this tool, not by callers.
     """
     if state is None:
         raise ValueError("state is required")
@@ -280,7 +283,12 @@ def back_project_correspondence(
     debug: Annotated[bool, Field(json_schema_extra={"default": False})] = False,
     state: EnvState | None = None,
 ) -> ToolResult:
-    """Fuse matched wrist and external-camera pixels into a Franka base point."""
+    """Fuse pixels of the same physical point from the two displayed images.
+
+    Use zero-based displayed-image row=y downward and col=x rightward from the
+    top-left corner. Do not normalize or pre-flip pixels; camera transforms,
+    including intrinsics_pixel_transform='flip_y', are applied internally.
+    """
     if state is None:
         raise ValueError("state is required")
     step_idx, record_state = _resolve_step(state, step)
@@ -494,6 +502,56 @@ def _pixel_correspondence(
     }
 
 
+def _deproject_pixel(
+    *,
+    col: float,
+    row: float,
+    depth_m: float,
+    k_matrix: np.ndarray,
+    k_inv: np.ndarray,
+    camera_meta: dict[str, Any],
+) -> np.ndarray:
+    """Deproject one intrinsic-frame pixel using the published camera model."""
+    intrinsic = camera_meta.get("raw_color_intrinsics") or {}
+    model = str(intrinsic.get("distortion_model", "none"))
+    coeffs = np.asarray(intrinsic.get("coeffs", []), dtype=np.float64)
+    if model == "distortion.inverse_brown_conrady" and np.any(coeffs != 0):
+        if coeffs.shape != (5,) or not np.isfinite(coeffs).all():
+            raise ValueError("inverse Brown-Conrady requires five finite coefficients")
+        try:
+            import pyrealsense2 as rs
+        except ImportError as exc:
+            raise ValueError(
+                "inverse Brown-Conrady back-projection requires pyrealsense2"
+            ) from exc
+        width, height = intrinsic.get("width"), intrinsic.get("height")
+        if not isinstance(width, int) or not isinstance(height, int):
+            raise ValueError("inverse Brown-Conrady requires raw image dimensions")
+        intrinsics = rs.intrinsics()
+        intrinsics.width, intrinsics.height = width, height
+        intrinsics.fx, intrinsics.fy = k_matrix[0, 0], k_matrix[1, 1]
+        intrinsics.ppx, intrinsics.ppy = k_matrix[0, 2], k_matrix[1, 2]
+        intrinsics.model = rs.distortion.inverse_brown_conrady
+        intrinsics.coeffs = coeffs.tolist()
+        point = np.asarray(
+            rs.rs2_deproject_pixel_to_point(
+                intrinsics, [float(col), float(row)], float(depth_m)
+            ),
+            dtype=np.float64,
+        )
+    else:
+        if model not in (
+            "none",
+            "kinect_factory",
+            "distortion.inverse_brown_conrady",
+        ) and np.any(coeffs != 0):
+            raise ValueError(f"unsupported back-projection distortion model: {model}")
+        point = k_inv @ np.array([float(col), float(row), 1.0]) * depth_m
+    if not np.isfinite(point).all():
+        raise ValueError("camera deprojection produced a non-finite point")
+    return point
+
+
 def _project_view_to_base(
     *,
     meta: dict[str, Any],
@@ -520,7 +578,9 @@ def _project_view_to_base(
                 raise ValueError(f"invalid camera height for {camera_name}")
             intrinsic_row = height - 1 - intrinsic_row
         elif pixel_transform != "identity":
-            raise ValueError(f"unsupported intrinsics pixel transform for {camera_name}")
+            raise ValueError(
+                f"unsupported intrinsics pixel transform for {camera_name}"
+            )
         if k_matrix.shape != (3, 3) or not np.isfinite(k_matrix).all():
             raise ValueError(f"intrinsic_K missing for camera {camera_name}")
         if k_inv_cache is not None and camera_key in k_inv_cache:
@@ -547,8 +607,14 @@ def _project_view_to_base(
             raise ValueError(
                 f"invalid depth {z:.4f}m at {camera_key} pixel ({row},{col})"
             )
-        pixel = np.array([float(col), intrinsic_row, 1.0], dtype=np.float64)
-        point_camera = k_inv @ pixel * z
+        point_camera = _deproject_pixel(
+            col=float(col),
+            row=intrinsic_row,
+            depth_m=z,
+            k_matrix=k_matrix,
+            k_inv=k_inv,
+            camera_meta=camera_meta,
+        )
         point_target = t_camera_target @ np.array([*point_camera, 1.0])
         if target_frame == "base":
             point_base_h = point_target

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "vla-artifacts",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8973", "-d", "logs/20261117-14:32:00_dashboard_session/tasks/0001_franka_t1"],
+      "port": 8973
+    }
+  ]
+}

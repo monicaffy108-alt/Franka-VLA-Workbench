@@ -410,4 +410,7 @@ def _connect_env(rpc, args):
     # A Dashboard TaskRun reconnect is not a physical reset. Native reset
     # deliberately disarms the bridge, so preserve an operator's explicit
     # motion opt-in across the per-task client connection.
-    return FrankaEnvClient(rpc, reset_on_connect=not getattr(args, "dashboard", False))
+    dashboard = getattr(args, "dashboard", False)
+    return FrankaEnvClient(
+        rpc, reset_on_connect=not dashboard, disarm_on_close=not dashboard
+    )

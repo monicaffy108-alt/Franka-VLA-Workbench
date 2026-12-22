@@ -56,6 +56,7 @@ from pydantic_ai.agent import WrapperAgent
 from pydantic_ai.capabilities import AbstractCapability, Thinking, on_event
 from pydantic_ai.capabilities.abstract import AgentNode, NodeResult, WrapRunHandler
 from pydantic_ai.exceptions import (
+    ModelAPIError,
     UnexpectedModelBehavior,
     UsageLimitExceeded,
     UserError,
@@ -90,6 +91,25 @@ def _is_response_truncation(exc: UnexpectedModelBehavior) -> bool:
     """Match the SDK's token-limit-without-usable-output failure."""
     message = str(exc).lower()
     return "token limit" in message and "before any response was generated" in message
+
+
+def _model_stream_disconnected(exc: Exception) -> bool:
+    """Recognize the transport's truncated HTTP body without exposing payloads."""
+    if not isinstance(exc, ModelAPIError):
+        return False
+    seen: set[int] = set()
+    cause: BaseException | None = exc
+    while cause is not None and id(cause) not in seen:
+        seen.add(id(cause))
+        if type(cause).__name__ == "RemoteProtocolError" and (
+            "incomplete chunked read" in str(cause).lower()
+            or "without sending complete message body" in str(cause).lower()
+        ):
+            return True
+        cause = cause.__cause__ or (
+            None if cause.__suppress_context__ else cause.__context__
+        )
+    return False
 
 
 class ApiAgentLoop(Planner):
@@ -211,6 +231,13 @@ class ApiAgentLoop(Planner):
                 logger.warning("%s", session.error)
             else:
                 session.error = f"{type(exc).__name__}: {exc}"
+                if _model_stream_disconnected(exc):
+                    session.error += (
+                        " Model response stream disconnected before the HTTP body "
+                        "completed (incomplete chunked read). Check the configured "
+                        "model endpoint/relay and proxy logs. The robot task was "
+                        "not automatically replayed; check its state before retrying."
+                    )
                 logger.exception("Harness planner failed")
         finally:
             session.emit_usage()
@@ -408,10 +435,31 @@ class _HarnessToolkit(FunctionToolset):
         self, name: str, arguments: dict[str, Any], ctx: RunContext
     ) -> ToolResult:
         """Validate and run one physical operation, retaining cancellation ownership."""
-        error = next(self.validators[name].iter_errors(arguments), None)
-        if error is not None:
-            raise ModelRetry(f"Invalid arguments for {name}: {error.message}")
+        errors = list(self.validators[name].iter_errors(arguments))
         self._record_call(name, arguments, ctx)
+        if errors:
+            # Invalid calls are tool feedback, not SDK retry-budget failures.
+            # The planner's request budget still bounds repeated bad calls.
+            result = ToolResult(
+                data={
+                    "error": f"Invalid arguments for {name}",
+                    "code": "invalid_tool_arguments",
+                    "details": [error.message for error in errors],
+                    "received_arguments": arguments,
+                    "instruction": (
+                        "Correct the arguments using the tool schema and available "
+                        "observations. Do not invent missing values; if they cannot "
+                        "be determined, explain the limitation and finish with failure."
+                    ),
+                }
+            )
+            logger.warning(
+                "Tool %s arguments rejected: %s",
+                name,
+                "; ".join(result.data["details"]),
+            )
+            self._record_result(name, ctx, self._text(result))
+            return result
         try:
             result = await execute_tool(self.toolkit, name, arguments)
         except asyncio.CancelledError:
@@ -581,6 +629,8 @@ class _Session(AbstractCapability):
                             "id": part.tool_call_id,
                             "name": part.tool_name,
                             "input": part.args_as_dict(),
+                            # Preserve absent/empty JSON distinctly from an explicit {}.
+                            "raw_input": part.args,
                         }
                     )
             self.toolkit.messages.append({"role": "assistant", "content": content})

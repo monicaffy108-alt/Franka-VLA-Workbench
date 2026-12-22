@@ -1,0 +1,61 @@
+{
+  "schema": "rpent.kinect_material_depth_comparison.v1",
+  "date": "2026-11-16",
+  "camera_serial": "277805633947",
+  "frames": 20,
+  "method": {
+    "description": "Median synchronized registered depth over 20 frames. Compare each material against the z=0 table plane predicted by the active Kinect-to-base calibration.",
+    "paper_roi": "Interior of the printed paper, excluding its border and image clipping.",
+    "metal_rois": "Four exposed table regions to the left and right of the paper, excluding visible blocks, cables, phone, robot, and invalid/unstable depth.",
+    "pixel_transform": "flip_y"
+  },
+  "paper": {
+    "pixels": 3898,
+    "plane_residual_median_mm": 13.5186,
+    "plane_residual_mean_mm": 13.7188,
+    "spatial_std_mm": 2.5476,
+    "temporal_mad_median_mm": 1.0,
+    "white_print_residual_median_mm": 13.3058,
+    "dark_print_residual_median_mm": 13.7875
+  },
+  "metal_regions": {
+    "left": {
+      "plane_residual_median_mm": 35.5571,
+      "paper_minus_metal_mm": -22.0384,
+      "temporal_mad_mm": 2.0
+    },
+    "near_left": {
+      "plane_residual_median_mm": 29.6394,
+      "paper_minus_metal_mm": -16.1208,
+      "temporal_mad_mm": 1.5
+    },
+    "near_right": {
+      "plane_residual_median_mm": 17.5095,
+      "paper_minus_metal_mm": -3.9908,
+      "temporal_mad_mm": 1.0
+    },
+    "right": {
+      "plane_residual_median_mm": 25.2899,
+      "paper_minus_metal_mm": -11.7712,
+      "temporal_mad_mm": 1.0
+    }
+  },
+  "framewise_pooled_difference": {
+    "definition": "paper plane residual minus pooled metal plane residual",
+    "median_mm": -11.0553,
+    "mean_mm": -11.1045,
+    "std_across_20_frames_mm": 0.2837,
+    "min_mm": -11.7917,
+    "max_mm": -10.7662
+  },
+  "interpretation": {
+    "paper_vs_metal": "Paper is consistently measured closer than exposed metal. The approximately 11 mm pooled difference is far larger than paper thickness and is therefore a material-dependent Kinect ToF effect, not physical height.",
+    "remaining_paper_bias": "Paper still measures about 13.5 mm farther than the calibrated z=0 plane, so covering metal improves but does not remove the global depth offset.",
+    "metal_variation": "Metal residual varies strongly by location (about 17.5 to 35.6 mm), consistent with spatially varying multipath/reflection rather than one global depth offset.",
+    "print_color": "White and dark printed regions differ by only about 0.48 mm, so visible ink color is not a major factor in this sample."
+  },
+  "artifacts": {
+    "rois": "rois.png",
+    "scene": "scene_rgb_depth.png"
+  }
+}

@@ -1,0 +1,16 @@
+         ChatGPT-13247   [016] d.h1.  1478.415189: irq_handler_entry: irq=151 name=enp2s0
+         ChatGPT-13247   [016] d.h1.  1478.415198: softirq_raise: vec=3 [action=NET_RX]
+         ChatGPT-13247   [016] d.h1.  1478.415198: irq_handler_exit: irq=151 ret=handled
+         ChatGPT-13247   [016] dl.4.  1478.415199: sched_wakeup: comm=ksoftirqd/16 pid=114 prio=120 target_cpu=016
+         rcuc/16-112     [016] ..s.2  1478.422006: softirq_entry: vec=3 [action=NET_RX]
+         rcuc/16-112     [016] ..s.2  1478.422012: netif_receive_skb: dev=enp2s0 skbaddr=0000000035d5c24a len=1500
+         rcuc/16-112     [016] ..s.2  1478.422012: netif_receive_skb: dev=enp2s0 skbaddr=00000000189590e0 len=1500
+         rcuc/16-112     [016] ..s.2  1478.422012: netif_receive_skb: dev=enp2s0 skbaddr=00000000b6a61763 len=948
+         rcuc/16-112     [016] ..s.2  1478.422012: netif_receive_skb: dev=enp2s0 skbaddr=00000000a5a91159 len=948
+         rcuc/16-112     [016] ..s.2  1478.422025: softirq_exit: vec=3 [action=NET_RX]
+         rcuc/16-112     [016] d..2.  1478.422027: sched_switch: prev_comm=rcuc/16 prev_pid=112 prev_prio=98 prev_state=S ==> next_comm=ksoftirqd/16 next_pid=114 next_prio=120
+    ksoftirqd/16-114     [016] d..2.  1478.422029: sched_switch: prev_comm=ksoftirqd/16 prev_pid=114 prev_prio=120 prev_state=S ==> next_comm=ChatGPT next_pid=13247 next_prio=120
+         ChatGPT-13247   [016] d.h.1  1478.422033: irq_handler_entry: irq=151 name=enp2s0
+         ChatGPT-13247   [016] d.h.1  1478.422035: softirq_raise: vec=3 [action=NET_RX]
+         ChatGPT-13247   [016] d.h.1  1478.422036: irq_handler_exit: irq=151 ret=handled
+         ChatGPT-13247   [016] dl.31  1478.422037: sched_wakeup: comm=ksoftirqd/16 pid=114 prio=120 target_cpu=016

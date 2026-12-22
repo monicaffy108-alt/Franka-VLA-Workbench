@@ -1,0 +1,190 @@
+{
+  "scope": "ICMP only; no robot control or recovery",
+  "phases": [
+    {
+      "name": "A-normal",
+      "policy": 0,
+      "priority": 0,
+      "started_mono_s": 1471.573433549,
+      "wall_s": 1795507287.9648936,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "ended_mono_s": 1479.658526081,
+      "trace_stats": {
+        "cpu19": "entries: 9\noverrun: 0\ncommit overrun: 0\nbytes: 160\noldest event ts:  1472.108248\nnow ts:  1479.752464\ndropped events: 0\nread events: 0\n",
+        "cpu18": "entries: 1\noverrun: 0\ncommit overrun: 0\nbytes: 40\noldest event ts:  1474.005867\nnow ts:  1479.752593\ndropped events: 0\nread events: 0\n",
+        "cpu17": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1479.752616\ndropped events: 0\nread events: 0\n",
+        "cpu16": "entries: 59772\noverrun: 114890\ncommit overrun: 0\nbytes: 2100424\noldest event ts:  1476.680284\nnow ts:  1479.752636\ndropped events: 0\nread events: 0\n",
+        "cpu15": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 48\noldest event ts:  1476.140148\nnow ts:  1479.752656\ndropped events: 0\nread events: 0\n",
+        "cpu14": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1479.752674\ndropped events: 0\nread events: 0\n",
+        "cpu13": "entries: 12\noverrun: 0\ncommit overrun: 0\nbytes: 328\noldest event ts:  1473.069025\nnow ts:  1479.752695\ndropped events: 0\nread events: 0\n",
+        "cpu12": "entries: 21\noverrun: 0\ncommit overrun: 0\nbytes: 368\noldest event ts:  1474.156022\nnow ts:  1479.752714\ndropped events: 0\nread events: 0\n",
+        "cpu11": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1479.752733\ndropped events: 0\nread events: 0\n",
+        "cpu10": "entries: 54\noverrun: 0\ncommit overrun: 0\nbytes: 880\noldest event ts:  1473.076578\nnow ts:  1479.752751\ndropped events: 0\nread events: 0\n",
+        "cpu9": "entries: 60\noverrun: 0\ncommit overrun: 0\nbytes: 968\noldest event ts:  1478.022216\nnow ts:  1479.752771\ndropped events: 0\nread events: 0\n",
+        "cpu8": "entries: 9\noverrun: 0\ncommit overrun: 0\nbytes: 152\noldest event ts:  1472.854360\nnow ts:  1479.752793\ndropped events: 0\nread events: 0\n",
+        "cpu7": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1479.752813\ndropped events: 0\nread events: 0\n",
+        "cpu6": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1479.752832\ndropped events: 0\nread events: 0\n",
+        "cpu5": "entries: 33\noverrun: 0\ncommit overrun: 0\nbytes: 576\noldest event ts:  1472.996931\nnow ts:  1479.752850\ndropped events: 0\nread events: 0\n",
+        "cpu4": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1479.752869\ndropped events: 0\nread events: 0\n",
+        "cpu3": "entries: 12\noverrun: 0\ncommit overrun: 0\nbytes: 216\noldest event ts:  1472.769411\nnow ts:  1479.752888\ndropped events: 0\nread events: 0\n",
+        "cpu2": "entries: 309\noverrun: 0\ncommit overrun: 0\nbytes: 5024\noldest event ts:  1472.750076\nnow ts:  1479.752908\ndropped events: 0\nread events: 0\n",
+        "cpu1": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1479.752927\ndropped events: 0\nread events: 0\n",
+        "cpu0": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 48\noldest event ts:  1473.077465\nnow ts:  1479.752946\ndropped events: 0\nread events: 0\n"
+      }
+    },
+    {
+      "name": "B-fifo99",
+      "policy": 1,
+      "priority": 99,
+      "started_mono_s": 1479.795554439,
+      "wall_s": 1795507296.1870146,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "ended_mono_s": 1487.830105854,
+      "trace_stats": {
+        "cpu19": "entries: 9\noverrun: 0\ncommit overrun: 0\nbytes: 160\noldest event ts:  1480.236024\nnow ts:  1487.916217\ndropped events: 0\nread events: 0\n",
+        "cpu18": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 104\noldest event ts:  1484.332039\nnow ts:  1487.916364\ndropped events: 0\nread events: 0\n",
+        "cpu17": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 96\noldest event ts:  1487.625843\nnow ts:  1487.916510\ndropped events: 0\nread events: 0\n",
+        "cpu16": "entries: 60239\noverrun: 116086\ncommit overrun: 0\nbytes: 2100680\noldest event ts:  1484.951068\nnow ts:  1487.916528\ndropped events: 0\nread events: 0\n",
+        "cpu15": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 96\noldest event ts:  1484.319270\nnow ts:  1487.916546\ndropped events: 0\nread events: 0\n",
+        "cpu14": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 104\noldest event ts:  1481.261022\nnow ts:  1487.916564\ndropped events: 0\nread events: 0\n",
+        "cpu13": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 48\noldest event ts:  1487.288068\nnow ts:  1487.916581\ndropped events: 0\nread events: 0\n",
+        "cpu12": "entries: 12\noverrun: 0\ncommit overrun: 0\nbytes: 272\noldest event ts:  1481.197054\nnow ts:  1487.916600\ndropped events: 0\nread events: 0\n",
+        "cpu11": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1487.916617\ndropped events: 0\nread events: 0\n",
+        "cpu10": "entries: 15\noverrun: 0\ncommit overrun: 0\nbytes: 248\noldest event ts:  1480.378939\nnow ts:  1487.916634\ndropped events: 0\nread events: 0\n",
+        "cpu9": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1478.022216\nnow ts:  1487.916651\ndropped events: 0\nread events: 0\n",
+        "cpu8": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 104\noldest event ts:  1484.532589\nnow ts:  1487.916670\ndropped events: 0\nread events: 0\n",
+        "cpu7": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1487.916687\ndropped events: 0\nread events: 0\n",
+        "cpu6": "entries: 10\noverrun: 0\ncommit overrun: 0\nbytes: 192\noldest event ts:  1484.314928\nnow ts:  1487.916705\ndropped events: 0\nread events: 0\n",
+        "cpu5": "entries: 27\noverrun: 0\ncommit overrun: 0\nbytes: 472\noldest event ts:  1480.182691\nnow ts:  1487.916724\ndropped events: 0\nread events: 0\n",
+        "cpu4": "entries: 4\noverrun: 0\ncommit overrun: 0\nbytes: 96\noldest event ts:  1483.309008\nnow ts:  1487.916741\ndropped events: 0\nread events: 0\n",
+        "cpu3": "entries: 12\noverrun: 0\ncommit overrun: 0\nbytes: 216\noldest event ts:  1480.768066\nnow ts:  1487.916758\ndropped events: 0\nread events: 0\n",
+        "cpu2": "entries: 102\noverrun: 0\ncommit overrun: 0\nbytes: 1752\noldest event ts:  1479.989785\nnow ts:  1487.916776\ndropped events: 0\nread events: 0\n",
+        "cpu1": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1487.916794\ndropped events: 0\nread events: 0\n",
+        "cpu0": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1473.077465\nnow ts:  1487.916811\ndropped events: 0\nread events: 0\n"
+      }
+    },
+    {
+      "name": "A2-restored",
+      "policy": 0,
+      "priority": 0,
+      "started_mono_s": 1487.942703159,
+      "wall_s": 1795507304.3341634,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "ended_mono_s": 1496.078474748,
+      "trace_stats": {
+        "cpu19": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 104\noldest event ts:  1492.112872\nnow ts:  1496.164349\ndropped events: 0\nread events: 0\n",
+        "cpu18": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 144\noldest event ts:  1492.012025\nnow ts:  1496.164483\ndropped events: 0\nread events: 0\n",
+        "cpu17": "entries: 1\noverrun: 0\ncommit overrun: 0\nbytes: 40\noldest event ts:  1495.159588\nnow ts:  1496.164541\ndropped events: 0\nread events: 0\n",
+        "cpu16": "entries: 59912\noverrun: 100293\ncommit overrun: 0\nbytes: 2098828\noldest event ts:  1493.065014\nnow ts:  1496.164561\ndropped events: 0\nread events: 0\n",
+        "cpu15": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 88\noldest event ts:  1491.501020\nnow ts:  1496.164579\ndropped events: 0\nread events: 0\n",
+        "cpu14": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1490.976006\nnow ts:  1496.164597\ndropped events: 0\nread events: 0\n",
+        "cpu13": "entries: 15\noverrun: 0\ncommit overrun: 0\nbytes: 256\noldest event ts:  1488.428027\nnow ts:  1496.164616\ndropped events: 0\nread events: 0\n",
+        "cpu12": "entries: 15\noverrun: 0\ncommit overrun: 0\nbytes: 272\noldest event ts:  1489.132080\nnow ts:  1496.164635\ndropped events: 0\nread events: 0\n",
+        "cpu11": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1496.164652\ndropped events: 0\nread events: 0\n",
+        "cpu10": "entries: 15\noverrun: 0\ncommit overrun: 0\nbytes: 264\noldest event ts:  1489.562949\nnow ts:  1496.164669\ndropped events: 0\nread events: 0\n",
+        "cpu9": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1478.022216\nnow ts:  1496.164686\ndropped events: 0\nread events: 0\n",
+        "cpu8": "entries: 18\noverrun: 0\ncommit overrun: 0\nbytes: 328\noldest event ts:  1490.827775\nnow ts:  1496.164706\ndropped events: 0\nread events: 0\n",
+        "cpu7": "entries: 84\noverrun: 0\ncommit overrun: 0\nbytes: 1384\noldest event ts:  1489.497553\nnow ts:  1496.164724\ndropped events: 0\nread events: 0\n",
+        "cpu6": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1484.314928\nnow ts:  1496.164743\ndropped events: 0\nread events: 0\n",
+        "cpu5": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1480.182691\nnow ts:  1496.164761\ndropped events: 0\nread events: 0\n",
+        "cpu4": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1483.309008\nnow ts:  1496.164784\ndropped events: 0\nread events: 0\n",
+        "cpu3": "entries: 12\noverrun: 0\ncommit overrun: 0\nbytes: 216\noldest event ts:  1488.697816\nnow ts:  1496.164802\ndropped events: 0\nread events: 0\n",
+        "cpu2": "entries: 318\noverrun: 0\ncommit overrun: 0\nbytes: 5176\noldest event ts:  1488.684400\nnow ts:  1496.164821\ndropped events: 0\nread events: 0\n",
+        "cpu1": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1496.164839\ndropped events: 0\nread events: 0\n",
+        "cpu0": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1489.903004\nnow ts:  1496.164856\ndropped events: 0\nread events: 0\n"
+      }
+    },
+    {
+      "name": "B2-fifo99",
+      "policy": 1,
+      "priority": 99,
+      "started_mono_s": 1496.19957155,
+      "wall_s": 1795507312.5910316,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "ended_mono_s": 1504.234649275,
+      "trace_stats": {
+        "cpu19": "entries: 9\noverrun: 0\ncommit overrun: 0\nbytes: 160\noldest event ts:  1497.114855\nnow ts:  1504.357110\ndropped events: 0\nread events: 0\n",
+        "cpu18": "entries: 5\noverrun: 0\ncommit overrun: 0\nbytes: 136\noldest event ts:  1499.692024\nnow ts:  1504.357269\ndropped events: 0\nread events: 0\n",
+        "cpu17": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1495.159588\nnow ts:  1504.357489\ndropped events: 0\nread events: 0\n",
+        "cpu16": "entries: 60260\noverrun: 152203\ncommit overrun: 0\nbytes: 2097968\noldest event ts:  1501.681110\nnow ts:  1504.357558\ndropped events: 0\nread events: 0\n",
+        "cpu15": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1491.501020\nnow ts:  1504.357575\ndropped events: 0\nread events: 0\n",
+        "cpu14": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 64\noldest event ts:  1496.620020\nnow ts:  1504.357593\ndropped events: 0\nread events: 0\n",
+        "cpu13": "entries: 13\noverrun: 0\ncommit overrun: 0\nbytes: 264\noldest event ts:  1497.114721\nnow ts:  1504.357612\ndropped events: 0\nread events: 0\n",
+        "cpu12": "entries: 15\noverrun: 0\ncommit overrun: 0\nbytes: 272\noldest event ts:  1498.945300\nnow ts:  1504.357630\ndropped events: 0\nread events: 0\n",
+        "cpu11": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1504.357648\ndropped events: 0\nread events: 0\n",
+        "cpu10": "entries: 7\noverrun: 0\ncommit overrun: 0\nbytes: 144\noldest event ts:  1499.520215\nnow ts:  1504.357665\ndropped events: 0\nread events: 0\n",
+        "cpu9": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1478.022216\nnow ts:  1504.357683\ndropped events: 0\nread events: 0\n",
+        "cpu8": "entries: 24\noverrun: 0\ncommit overrun: 0\nbytes: 408\noldest event ts:  1500.346093\nnow ts:  1504.357705\ndropped events: 0\nread events: 0\n",
+        "cpu7": "entries: 21\noverrun: 0\ncommit overrun: 0\nbytes: 360\noldest event ts:  1500.492350\nnow ts:  1504.357723\ndropped events: 0\nread events: 0\n",
+        "cpu6": "entries: 1\noverrun: 0\ncommit overrun: 0\nbytes: 40\noldest event ts:  1497.169026\nnow ts:  1504.357742\ndropped events: 0\nread events: 0\n",
+        "cpu5": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1480.182691\nnow ts:  1504.357759\ndropped events: 0\nread events: 0\n",
+        "cpu4": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 184\noldest event ts:  1498.669011\nnow ts:  1504.357778\ndropped events: 0\nread events: 0\n",
+        "cpu3": "entries: 62\noverrun: 0\ncommit overrun: 0\nbytes: 1088\noldest event ts:  1496.627901\nnow ts:  1504.357796\ndropped events: 0\nread events: 0\n",
+        "cpu2": "entries: 144\noverrun: 0\ncommit overrun: 0\nbytes: 2400\noldest event ts:  1496.620317\nnow ts:  1504.357814\ndropped events: 0\nread events: 0\n",
+        "cpu1": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1504.357832\ndropped events: 0\nread events: 0\n",
+        "cpu0": "entries: 16\noverrun: 0\ncommit overrun: 0\nbytes: 296\noldest event ts:  1500.346297\nnow ts:  1504.357849\ndropped events: 0\nread events: 0\n"
+      }
+    },
+    {
+      "name": "A3-restored",
+      "policy": 0,
+      "priority": 0,
+      "started_mono_s": 1504.385667704,
+      "wall_s": 1795507320.7771282,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "ended_mono_s": 1512.520551531,
+      "trace_stats": {
+        "cpu19": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 144\noldest event ts:  1507.117638\nnow ts:  1512.613339\ndropped events: 0\nread events: 0\n",
+        "cpu18": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 48\noldest event ts:  1506.592469\nnow ts:  1512.613589\ndropped events: 0\nread events: 0\n",
+        "cpu17": "entries: 1\noverrun: 0\ncommit overrun: 0\nbytes: 40\noldest event ts:  1507.890844\nnow ts:  1512.613924\ndropped events: 0\nread events: 0\n",
+        "cpu16": "entries: 59763\noverrun: 106144\ncommit overrun: 0\nbytes: 2098252\noldest event ts:  1509.679358\nnow ts:  1512.613944\ndropped events: 0\nread events: 0\n",
+        "cpu15": "entries: 15\noverrun: 0\ncommit overrun: 0\nbytes: 256\noldest event ts:  1505.955807\nnow ts:  1512.613963\ndropped events: 0\nread events: 0\n",
+        "cpu14": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 136\noldest event ts:  1508.397019\nnow ts:  1512.613982\ndropped events: 0\nread events: 0\n",
+        "cpu13": "entries: 6\noverrun: 0\ncommit overrun: 0\nbytes: 104\noldest event ts:  1507.718466\nnow ts:  1512.614008\ndropped events: 0\nread events: 0\n",
+        "cpu12": "entries: 18\noverrun: 0\ncommit overrun: 0\nbytes: 328\noldest event ts:  1506.220017\nnow ts:  1512.614031\ndropped events: 0\nread events: 0\n",
+        "cpu11": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1512.614049\ndropped events: 0\nread events: 0\n",
+        "cpu10": "entries: 27\noverrun: 0\ncommit overrun: 0\nbytes: 524\noldest event ts:  1506.592300\nnow ts:  1512.614068\ndropped events: 0\nread events: 0\n",
+        "cpu9": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1478.022216\nnow ts:  1512.614089\ndropped events: 0\nread events: 0\n",
+        "cpu8": "entries: 18\noverrun: 0\ncommit overrun: 0\nbytes: 376\noldest event ts:  1504.535104\nnow ts:  1512.614110\ndropped events: 0\nread events: 0\n",
+        "cpu7": "entries: 48\noverrun: 0\ncommit overrun: 0\nbytes: 880\noldest event ts:  1506.177856\nnow ts:  1512.614130\ndropped events: 0\nread events: 0\n",
+        "cpu6": "entries: 9\noverrun: 0\ncommit overrun: 0\nbytes: 160\noldest event ts:  1511.607193\nnow ts:  1512.614149\ndropped events: 0\nread events: 0\n",
+        "cpu5": "entries: 60\noverrun: 0\ncommit overrun: 0\nbytes: 968\noldest event ts:  1504.395783\nnow ts:  1512.614168\ndropped events: 0\nread events: 0\n",
+        "cpu4": "entries: 3\noverrun: 0\ncommit overrun: 0\nbytes: 48\noldest event ts:  1506.178874\nnow ts:  1512.614189\ndropped events: 0\nread events: 0\n",
+        "cpu3": "entries: 15\noverrun: 0\ncommit overrun: 0\nbytes: 272\noldest event ts:  1504.570593\nnow ts:  1512.614209\ndropped events: 0\nread events: 0\n",
+        "cpu2": "entries: 252\noverrun: 0\ncommit overrun: 0\nbytes: 4200\noldest event ts:  1504.392356\nnow ts:  1512.614228\ndropped events: 0\nread events: 0\n",
+        "cpu1": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:     0.000000\nnow ts:  1512.614247\ndropped events: 0\nread events: 0\n",
+        "cpu0": "entries: 0\noverrun: 0\ncommit overrun: 0\nbytes: 0\noldest event ts:  1500.346297\nnow ts:  1512.614265\ndropped events: 0\nread events: 0\n"
+      }
+    }
+  ],
+  "original": [
+    0,
+    0
+  ],
+  "tid": 114,
+  "irq": 151,
+  "irq_cpu": 16,
+  "boot_id": "4f4f2579-8fc0-4283-888e-4c5949fe0e4e",
+  "wall_s": 1795507287.8561099,
+  "mono_s": 1471.464650968,
+  "ping_policy": "FIFO80, CPUs4/6",
+  "restored": [
+    0,
+    0
+  ]
+}

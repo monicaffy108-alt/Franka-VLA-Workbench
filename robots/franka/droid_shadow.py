@@ -62,8 +62,8 @@ def main() -> None:
     q = observation["states"][:7]
     hypothetical = []
     for row in actions[: adapter.execution_horizon]:
-        # Every row uses the same captured measurement. This is neither simulated
-        # joint feedback nor an integrated trajectory, and does not predict tracking.
+        # Independent mappings at one captured state, not a predicted trajectory.
+        # The live executor instead samples new measured joints for each row.
         target, width = adapter.targets(row, q)
         hypothetical.append({"q_target": target.tolist(), "gripper_width_m": width})
     report = {
@@ -74,6 +74,7 @@ def main() -> None:
         "actual_model_inference_requested": args.vla_endpoint is not None,
         "remote_status": remote_status,
         "remote_semantic_contract_verified": False,
+        "feedback_mode": "fixed_captured_joints_not_physical_tracking",
         "contract": adapter.metadata(),
         "predicted_shape": list(actions.shape),
         "steps_selected": len(hypothetical),

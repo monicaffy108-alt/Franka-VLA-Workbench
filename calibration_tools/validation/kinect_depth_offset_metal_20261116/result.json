@@ -1,0 +1,154 @@
+{
+  "schema": "rpent.kinect_depth_offset_metal_plane.v1",
+  "calibration": "robots/franka/config/calibration/kinect_v2_robot60_20261116.yaml",
+  "frames": 30,
+  "points": [
+    {
+      "index": 1,
+      "pixel": [
+        270,
+        230
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.735,
+      "measured_depth_std_mm": 0.9165151389911689,
+      "expected_table_depth_m": 0.7152767796961191,
+      "measured_minus_expected_mm": 19.72322030388085
+    },
+    {
+      "index": 2,
+      "pixel": [
+        310,
+        230
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.733,
+      "measured_depth_std_mm": 0.7272474743090483,
+      "expected_table_depth_m": 0.7128196480490383,
+      "measured_minus_expected_mm": 20.180351950961683
+    },
+    {
+      "index": 3,
+      "pixel": [
+        350,
+        230
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.746,
+      "measured_depth_std_mm": 1.3747727084867531,
+      "expected_table_depth_m": 0.7103793401742097,
+      "measured_minus_expected_mm": 35.62065982579033
+    },
+    {
+      "index": 4,
+      "pixel": [
+        390,
+        230
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.737,
+      "measured_depth_std_mm": 1.200000000000001,
+      "expected_table_depth_m": 0.7079556838747268,
+      "measured_minus_expected_mm": 29.04431612527314
+    },
+    {
+      "index": 5,
+      "pixel": [
+        430,
+        230
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.739,
+      "measured_depth_std_mm": 0.5537749241945389,
+      "expected_table_depth_m": 0.7055485092956831,
+      "measured_minus_expected_mm": 33.45149070431685
+    },
+    {
+      "index": 6,
+      "pixel": [
+        270,
+        248
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.7005000000000001,
+      "measured_depth_std_mm": 0.6155395104206468,
+      "expected_table_depth_m": 0.6740678569130645,
+      "measured_minus_expected_mm": 26.432143086935646
+    },
+    {
+      "index": 7,
+      "pixel": [
+        310,
+        248
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.6980000000000001,
+      "measured_depth_std_mm": 0.7063206700139036,
+      "expected_table_depth_m": 0.6718852608415427,
+      "measured_minus_expected_mm": 26.11473915845741
+    },
+    {
+      "index": 8,
+      "pixel": [
+        350,
+        248
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.7000000000000001,
+      "measured_depth_std_mm": 1.5307950004273403,
+      "expected_table_depth_m": 0.6697167534130386,
+      "measured_minus_expected_mm": 30.283246586961464
+    },
+    {
+      "index": 9,
+      "pixel": [
+        390,
+        248
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.683,
+      "measured_depth_std_mm": 0.657436097443868,
+      "expected_table_depth_m": 0.6675621986532648,
+      "measured_minus_expected_mm": 15.437801346735224
+    },
+    {
+      "index": 10,
+      "pixel": [
+        430,
+        248
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.6910000000000001,
+      "measured_depth_std_mm": 0.6368324391514273,
+      "expected_table_depth_m": 0.665421462332101,
+      "measured_minus_expected_mm": 25.57853766789908
+    }
+  ],
+  "accepted_indices": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "metal_grid_bias_mm": {
+    "median": 26.27344112269653,
+    "mean": 26.186650675721165,
+    "std": 6.004592715802687,
+    "min": 15.437801346735224,
+    "max": 35.62065982579033
+  },
+  "fixed_red_point_bias_mm": 22.157409738506438,
+  "combined_bias_mm": {
+    "median": 26.11473915845741,
+    "mean": 25.82035604506528,
+    "std": 5.841156719473179
+  },
+  "recommended_depth_additive_offset_mm": -26.11473915845741,
+  "convention": "corrected_depth_m = measured_depth_m + offset_m"
+}

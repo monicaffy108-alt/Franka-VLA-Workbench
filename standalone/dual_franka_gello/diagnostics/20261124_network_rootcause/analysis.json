@@ -1,0 +1,281 @@
+{
+  "A-normal-left.ping": {
+    "n": 4000,
+    "mean": 0.326714,
+    "max": 6.85,
+    "p50": 0.189,
+    "p95": 0.881,
+    "p99": 2.2,
+    "p99.9": 3.89,
+    "over_1ms": 165,
+    "over_2ms": 49,
+    "ping_summary": "--- 172.16.0.10 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 8046ms\nrtt min/avg/max/mdev = 0.150/0.326/6.851/0.428 ms"
+  },
+  "A-normal-right.ping": {
+    "n": 4000,
+    "mean": 0.345357,
+    "max": 6.85,
+    "p50": 0.221,
+    "p95": 0.891,
+    "p99": 2.21,
+    "p99.9": 3.89,
+    "over_1ms": 165,
+    "over_2ms": 46,
+    "ping_summary": "--- 172.16.0.30 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 8044ms\nrtt min/avg/max/mdev = 0.141/0.345/6.851/0.420 ms"
+  },
+  "A2-restored-left.ping": {
+    "n": 4000,
+    "mean": 0.4350365,
+    "max": 5.91,
+    "p50": 0.224,
+    "p95": 1.81,
+    "p99": 2.87,
+    "p99.9": 5.88,
+    "over_1ms": 276,
+    "over_2ms": 103,
+    "ping_summary": "--- 172.16.0.10 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 8131ms\nrtt min/avg/max/mdev = 0.153/0.434/5.905/0.596 ms"
+  },
+  "A2-restored-right.ping": {
+    "n": 4000,
+    "mean": 0.43333675,
+    "max": 5.88,
+    "p50": 0.224,
+    "p95": 1.81,
+    "p99": 2.85,
+    "p99.9": 5.86,
+    "over_1ms": 278,
+    "over_2ms": 100,
+    "ping_summary": "--- 172.16.0.30 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 8128ms\nrtt min/avg/max/mdev = 0.140/0.433/5.882/0.591 ms"
+  },
+  "A3-restored-left.ping": {
+    "n": 4000,
+    "mean": 0.391101,
+    "max": 6.92,
+    "p50": 0.22,
+    "p95": 1.22,
+    "p99": 2.9,
+    "p99.9": 5.9,
+    "over_1ms": 226,
+    "over_2ms": 83,
+    "ping_summary": "--- 172.16.0.10 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 8113ms\nrtt min/avg/max/mdev = 0.141/0.391/6.917/0.550 ms"
+  },
+  "A3-restored-right.ping": {
+    "n": 4000,
+    "mean": 0.3973055,
+    "max": 6.88,
+    "p50": 0.228,
+    "p95": 1.19,
+    "p99": 2.89,
+    "p99.9": 5.93,
+    "over_1ms": 229,
+    "over_2ms": 83,
+    "ping_summary": "--- 172.16.0.30 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 8113ms\nrtt min/avg/max/mdev = 0.153/0.397/6.878/0.548 ms"
+  },
+  "B-fifo99-left.ping": {
+    "n": 4000,
+    "mean": 0.21766025,
+    "max": 0.373,
+    "p50": 0.219,
+    "p95": 0.258,
+    "p99": 0.277,
+    "p99.9": 0.332,
+    "over_1ms": 0,
+    "over_2ms": 0,
+    "ping_summary": "--- 172.16.0.10 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 7998ms\nrtt min/avg/max/mdev = 0.158/0.217/0.373/0.027 ms"
+  },
+  "B-fifo99-right.ping": {
+    "n": 4000,
+    "mean": 0.21779900000000002,
+    "max": 0.358,
+    "p50": 0.221,
+    "p95": 0.258,
+    "p99": 0.279,
+    "p99.9": 0.313,
+    "over_1ms": 0,
+    "over_2ms": 0,
+    "ping_summary": "--- 172.16.0.30 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 7997ms\nrtt min/avg/max/mdev = 0.152/0.217/0.358/0.025 ms"
+  },
+  "B2-fifo99-left.ping": {
+    "n": 4000,
+    "mean": 0.21099574999999998,
+    "max": 0.441,
+    "p50": 0.203,
+    "p95": 0.269,
+    "p99": 0.382,
+    "p99.9": 0.423,
+    "over_1ms": 0,
+    "over_2ms": 0,
+    "ping_summary": "--- 172.16.0.10 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 7997ms\nrtt min/avg/max/mdev = 0.130/0.210/0.441/0.039 ms"
+  },
+  "B2-fifo99-right.ping": {
+    "n": 4000,
+    "mean": 0.2128805,
+    "max": 2.06,
+    "p50": 0.214,
+    "p95": 0.254,
+    "p99": 0.291,
+    "p99.9": 0.343,
+    "over_1ms": 1,
+    "over_2ms": 1,
+    "ping_summary": "--- 172.16.0.30 ping statistics ---\n4000 packets transmitted, 4000 received, 0% packet loss, time 7998ms\nrtt min/avg/max/mdev = 0.138/0.212/2.064/0.040 ms"
+  },
+  "baseline-left.ping": {
+    "n": 5000,
+    "mean": 0.2995888,
+    "max": 5.04,
+    "p50": 0.22,
+    "p95": 0.83,
+    "p99": 1.97,
+    "p99.9": 4.76,
+    "over_1ms": 140,
+    "over_2ms": 47,
+    "ping_summary": "--- 172.16.0.10 ping statistics ---\n5000 packets transmitted, 5000 received, 0% packet loss, time 10040ms\nrtt min/avg/max/mdev = 0.160/0.299/5.035/0.362 ms"
+  },
+  "baseline-right.ping": {
+    "n": 5000,
+    "mean": 0.2945648,
+    "max": 5.01,
+    "p50": 0.205,
+    "p95": 0.838,
+    "p99": 1.93,
+    "p99.9": 4.45,
+    "over_1ms": 147,
+    "over_2ms": 40,
+    "ping_summary": "--- 172.16.0.30 ping statistics ---\n5000 packets transmitted, 5000 received, 0% packet loss, time 10038ms\nrtt min/avg/max/mdev = 0.144/0.294/5.010/0.357 ms"
+  },
+  "A-normal.trace": {
+    "cpu16_events": 59772,
+    "window_s": [
+      1476.680284,
+      1479.651009
+    ],
+    "net_rx_raise_to_entry_ms": {
+      "n": 6497,
+      "mean": 0.08182453440143599,
+      "max": 6.808000000091852,
+      "p50": 0.0019999999949504854,
+      "p95": 0.7510000000365835,
+      "p99": 1.9679999998061248,
+      "p99.9": 3.731000000016138
+    },
+    "ksoftirqd_wakeup_to_run_ms": {
+      "n": 7058,
+      "mean": 0.07607820912432041,
+      "max": 6.8280000000413565,
+      "p50": 0.000999999883788405,
+      "p95": 0.6579999999303254,
+      "p99": 1.9709999999122374,
+      "p99.9": 3.040000000055443
+    },
+    "net_rx_over_1ms": 131,
+    "net_rx_over_2ms": 41
+  },
+  "A2-restored.trace": {
+    "cpu16_events": 59912,
+    "window_s": [
+      1493.065014,
+      1496.075421
+    ],
+    "net_rx_raise_to_entry_ms": {
+      "n": 6531,
+      "mean": 0.09256453835677798,
+      "max": 5.96399999994901,
+      "p50": 0.0019999999949504854,
+      "p95": 0.8060000000114087,
+      "p99": 1.97400000001835,
+      "p99.9": 3.3100000000558794
+    },
+    "ksoftirqd_wakeup_to_run_ms": {
+      "n": 7033,
+      "mean": 0.0867463386893314,
+      "max": 5.981000000019776,
+      "p50": 0.000999999883788405,
+      "p95": 0.8060000000114087,
+      "p99": 1.9899999999779538,
+      "p99.9": 3.110999999989872
+    },
+    "net_rx_over_1ms": 161,
+    "net_rx_over_2ms": 59
+  },
+  "A3-restored.trace": {
+    "cpu16_events": 59763,
+    "window_s": [
+      1509.679358,
+      1512.517009
+    ],
+    "net_rx_raise_to_entry_ms": {
+      "n": 6520,
+      "mean": 0.05375613496999329,
+      "max": 6.975999999895066,
+      "p50": 0.0019999999949504854,
+      "p95": 0.14200000009623182,
+      "p99": 1.2600000000020373,
+      "p99.9": 2.9719999999997526
+    },
+    "ksoftirqd_wakeup_to_run_ms": {
+      "n": 7024,
+      "mean": 0.05009467540013498,
+      "max": 7.0250000001124135,
+      "p50": 0.000999999883788405,
+      "p95": 0.10900000006586197,
+      "p99": 1.23000000007778,
+      "p99.9": 2.9930000000604196
+    },
+    "net_rx_over_1ms": 79,
+    "net_rx_over_2ms": 30
+  },
+  "B-fifo99.trace": {
+    "cpu16_events": 60239,
+    "window_s": [
+      1484.951068,
+      1487.824025
+    ],
+    "net_rx_raise_to_entry_ms": {
+      "n": 6644,
+      "mean": 0.0031535219735281867,
+      "max": 0.0380000001314329,
+      "p50": 0.0019999999949504854,
+      "p95": 0.007999999979801942,
+      "p99": 0.013999999964653398,
+      "p99.9": 0.030999999808045686
+    },
+    "ksoftirqd_wakeup_to_run_ms": {
+      "n": 7063,
+      "mean": 0.0012136485921456523,
+      "max": 0.0240000001667795,
+      "p50": 0.0010000001111620804,
+      "p95": 0.003000000106112566,
+      "p99": 0.005999999984851456,
+      "p99.9": 0.01699999984339229
+    },
+    "net_rx_over_1ms": 0,
+    "net_rx_over_2ms": 0
+  },
+  "B2-fifo99.trace": {
+    "cpu16_events": 60260,
+    "window_s": [
+      1501.68111,
+      1504.232009
+    ],
+    "net_rx_raise_to_entry_ms": {
+      "n": 6726,
+      "mean": 0.003141837644227984,
+      "max": 0.0240000001667795,
+      "p50": 0.0019999999949504854,
+      "p95": 0.007999999979801942,
+      "p99": 0.013000000080864993,
+      "p99.9": 0.01900000006571645
+    },
+    "ksoftirqd_wakeup_to_run_ms": {
+      "n": 7114,
+      "mean": 0.0012533033441414379,
+      "max": 0.021000000060666935,
+      "p50": 0.0010000001111620804,
+      "p95": 0.003000000106112566,
+      "p99": 0.005999999984851456,
+      "p99.9": 0.010000000202126103
+    },
+    "net_rx_over_1ms": 0,
+    "net_rx_over_2ms": 0
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "schema": "rpent.kinect_lower_plane_depth_collection.v1",
+  "calibration": "robots/franka/config/calibration/kinect_v2_robot60_20261116.yaml",
+  "frames": 30,
+  "points": [
+    {
+      "index": 1,
+      "pixel": [
+        230,
+        292
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.629,
+      "measured_depth_std_mm": 0.8944271909999166,
+      "raw_backprojected_base_m": [
+        0.5517716619660324,
+        -0.15747166145952707,
+        -0.029727608225895485
+      ],
+      "corrected_depth_m": 0.6028852608415426,
+      "corrected_base_z_m": -0.008432485018181224
+    },
+    {
+      "index": 2,
+      "pixel": [
+        280,
+        292
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.625,
+      "measured_depth_std_mm": 0.6155395104206468,
+      "raw_backprojected_base_m": [
+        0.4642758073170997,
+        -0.1645356959950316,
+        -0.02828502772743724
+      ],
+      "corrected_depth_m": 0.5988852608415426,
+      "corrected_base_z_m": -0.0069138919126853216
+    },
+    {
+      "index": 3,
+      "pixel": [
+        330,
+        292
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.621,
+      "measured_depth_std_mm": 0.6403124237432855,
+      "raw_backprojected_base_m": [
+        0.37788797394616325,
+        -0.17154330762890269,
+        -0.026819161495485244
+      ],
+      "corrected_depth_m": 0.5948852608415426,
+      "corrected_base_z_m": -0.005372013073695725
+    },
+    {
+      "index": 4,
+      "pixel": [
+        380,
+        292
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.619,
+      "measured_depth_std_mm": 0.6110100926607793,
+      "raw_backprojected_base_m": [
+        0.29224299204746,
+        -0.17720881586467963,
+        -0.026978363043986597
+      ],
+      "corrected_depth_m": 0.5928852608415426,
+      "corrected_base_z_m": -0.005455202015159477
+    },
+    {
+      "index": 5,
+      "pixel": [
+        230,
+        325
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.578,
+      "measured_depth_std_mm": 0.5617433182117578,
+      "raw_backprojected_base_m": [
+        0.5423220884919282,
+        -0.220985071068735,
+        -0.031902025410215806
+      ],
+      "corrected_depth_m": 0.5518852608415425,
+      "corrected_base_z_m": -0.008629677944398562
+    },
+    {
+      "index": 6,
+      "pixel": [
+        280,
+        325
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.5740000000000001,
+      "measured_depth_std_mm": 0.6403124237432856,
+      "raw_backprojected_base_m": [
+        0.46187305631776115,
+        -0.22748422296995285,
+        -0.030008146512037093
+      ],
+      "corrected_depth_m": 0.5478852608415427,
+      "corrected_base_z_m": -0.0066597864391820805
+    },
+    {
+      "index": 7,
+      "pixel": [
+        330,
+        325
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.5710000000000001,
+      "measured_depth_std_mm": 0.6506407098647718,
+      "raw_backprojected_base_m": [
+        0.38249216647157364,
+        -0.23332835551769582,
+        -0.028987960882825847
+      ],
+      "corrected_depth_m": 0.5448852608415427,
+      "corrected_base_z_m": -0.005563588202933234
+    },
+    {
+      "index": 8,
+      "pixel": [
+        380,
+        325
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.5680000000000001,
+      "measured_depth_std_mm": 0.6155395104206469,
+      "raw_backprojected_base_m": [
+        0.3039422925838834,
+        -0.23913017088921334,
+        -0.027950310953494317
+      ],
+      "corrected_depth_m": 0.5418852608415426,
+      "corrected_base_z_m": -0.004449925666564103
+    }
+  ],
+  "raw_plane_summary": {
+    "depth_median_m": 0.5985,
+    "base_z_median_m": -0.028636494305131543,
+    "base_z_mean_m": -0.028832325531422204,
+    "base_z_std_mm": 1.5889798902236765,
+    "base_z_min_m": -0.031902025410215806,
+    "base_z_max_m": -0.026819161495485244
+  },
+  "note": "Absolute depth bias requires the measured base-frame Z of this lower plane or its height difference relative to the Z=0 metal table.",
+  "applied_reference_offset_m": -0.02611473915845741,
+  "corrected_plane_summary": {
+    "base_z_median_m": -0.006111687321057657,
+    "base_z_mean_m": -0.006434571284099966,
+    "base_z_std_mm": 1.408733763895319,
+    "base_z_min_m": -0.008629677944398562,
+    "base_z_max_m": -0.004449925666564103
+  }
+}

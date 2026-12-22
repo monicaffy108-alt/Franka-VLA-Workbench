@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dual-franka-gello"
+version = "0.1.0"
+description = "Standalone ROS-free dual Franka and dual GELLO teleoperation"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "dynamixel-sdk>=3.7"]
+
+[project.optional-dependencies]
+simulation = ["dm-control>=1.0", "mujoco>=3.2,<4"]
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+
+[tool.setuptools.packages.find]
+where = ["python"]

@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 import uvicorn
-from fastapi import Body, FastAPI
+from fastapi import Body, FastAPI, Request
 from fastapi.responses import (
     FileResponse,
     HTMLResponse,
@@ -82,6 +82,12 @@ class DashboardServer:
         dashboard_dir = Path(__file__).parent
         self._language = "zh-cn" if language == "zh-cn" else "en"
         self._index_html = (dashboard_dir / "index.html").read_text(encoding="utf-8")
+        # Change entry URLs on every server start, including robot extensions.
+        self._asset_version = str(time.time_ns())
+        for url in ("/static/dashboard.css", "/static/dashboard.js"):
+            self._index_html = self._index_html.replace(
+                f'"{url}"', f'"{url}?v={self._asset_version}"'
+            )
         self._static_dir = dashboard_dir / "static"
         self._app = self._build_app()
         self._server: uvicorn.Server | None = None
@@ -110,12 +116,29 @@ class DashboardServer:
         if not script_url.startswith("/") or any(c in script_url for c in '"<>'):
             raise ValueError("Dashboard extension script must use a local URL")
         self._app.include_router(router)
+        separator = "&" if "?" in script_url else "?"
+        script_url = f"{script_url}{separator}v={self._asset_version}"
         self._index_html = self._index_html.replace(
             "</body>", f'<script type="module" src="{script_url}"></script></body>'
         )
 
     def _build_app(self) -> FastAPI:
         app = FastAPI(title="RPent dashboard")
+
+        @app.middleware("http")
+        async def revalidate_frontend(request: Request, call_next):
+            response = await call_next(request)
+            content_type = response.headers.get("content-type", "").split(";")[0]
+            if request.url.path.startswith("/static/") or content_type in {
+                "text/html",
+                "text/css",
+                "text/javascript",
+                "application/javascript",
+            }:
+                # Includes imported modules and robot extension scripts.
+                response.headers["Cache-Control"] = "no-cache, must-revalidate"
+            return response
+
         app.mount(
             "/static",
             StaticFiles(directory=self._static_dir),

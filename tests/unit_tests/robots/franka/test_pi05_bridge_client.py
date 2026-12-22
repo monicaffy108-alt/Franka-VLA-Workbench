@@ -170,3 +170,82 @@ def test_nonfinite_control_is_not_serialized(monkeypatch):
             q_target=[float("nan")] * 7, gripper_width=0.085, state_sequence=11
         )
     assert requests == []
+
+
+def test_home_uses_robolab_motion_profile(monkeypatch):
+    requests = []
+    _socket_factory(monkeypatch, [{"ok": True, "sequence": 5}], requests)
+    client = BridgeClient("/tmp/bridge.sock")
+    client.session = "test-session"
+    client.sequence = 4
+
+    client.home(q_target=[0.1] * 7, gripper_width=0.02, state_sequence=11)
+
+    assert requests == [
+        {
+            "op": "command",
+            "protocol": 1,
+            "session": "test-session",
+            "controller_id": client.controller_id,
+            "sequence": 5,
+            "state_sequence": 11,
+            "q_target": [0.1] * 7,
+            "gripper_width": 0.02,
+            "motion_profile": "home",
+        }
+    ]
+
+
+def test_state_preserves_hold_components_without_claiming_control(monkeypatch):
+    feedback = {
+        "ok": True,
+        "session": "diagnostic-only",
+        "state_sequence": 12,
+        "q": [0.0] * 7,
+        "dq": [0.0, 0.012, 0.0, 0.0, 0.0, 0.0, 0.0],
+        "q_reference": [0.001] * 7,
+        "holding": True,
+        "hold_ready": False,
+        "arm_held": False,
+        "grip_hold": True,
+        "grip_stop_epoch": 1,
+        "grip_stop_ack": 1,
+        "applied_sequence": 9,
+    }
+    requests = []
+    _socket_factory(monkeypatch, [feedback], requests)
+    client = BridgeClient("/tmp/diagnostic-only.sock")
+    assert client.state() == feedback
+    assert requests == [{"op": "state", "protocol": 1}]
+
+
+def test_task_and_health_have_independent_sequences(monkeypatch):
+    requests = []
+    _socket_factory(
+        monkeypatch, [{"ok": True}, {"ok": True, "sequence": 1}, {"ok": True}], requests
+    )
+    client = BridgeClient("/tmp/unused.sock")
+    client.session = "session"
+    client.heartbeat()
+    client.task(state_sequence=1, actions=[[0.0] * 8])
+    client.heartbeat()
+    assert client.sequence == 1
+    assert [r["op"] for r in requests] == ["heartbeat", "task", "heartbeat"]
+    assert requests[0]["heartbeat_sequence"] == 1
+    assert requests[2]["heartbeat_sequence"] == 2
+
+
+def test_lost_task_ack_cannot_retry_ambiguous_sequence(monkeypatch):
+    from pi05_control.python.bridge_client import BridgeTransportError
+
+    client = BridgeClient("/tmp/unused.sock")
+    client.session = "session"
+
+    def lost(payload):
+        raise BridgeTransportError("lost acknowledgement")
+
+    monkeypatch.setattr(client, "request", lost)
+    with pytest.raises(BridgeTransportError):
+        client.task(state_sequence=1, actions=[[0.0] * 8])
+    with pytest.raises(BridgeError, match="uncertain"):
+        client.task(state_sequence=1, actions=[[0.0] * 8])

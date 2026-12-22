@@ -150,6 +150,7 @@ def load_easy_handeye_yaml(path: str | Path) -> dict[str, Any]:
         "source_name": yaml_path.name,
         "robot_ip": data.get("robot_ip"),
         "camera_contract": data.get("camera_contract"),
+        "depth_correction": data.get("depth_correction"),
         "expected_F_T_EE": data.get("expected_F_T_EE"),
         "arm": data.get("arm"),
         "parameters": data["parameters"],

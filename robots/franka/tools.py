@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from contextlib import nullcontext
 from typing import Annotated, Any
 
 import numpy as np
@@ -89,7 +90,7 @@ class FrankaPrimitives:
 
     @tool
     def vla_grasp(
-        self, prompt: str, max_chunks: Annotated[int, Field(ge=1, le=20)] = 4
+        self, prompt: str, max_chunks: Annotated[int, Field(ge=1, le=20)] = 8
     ) -> ToolResult:
         """Run bounded real-world VLA action chunks for a local grasp attempt."""
         if self.model is None:
@@ -101,20 +102,29 @@ class FrankaPrimitives:
 
         chunk_results: list[dict[str, Any]] = []
         observation: dict[str, Any] | None = None
-        for _ in range(int(max_chunks)):
-            self._check_cancelled()
-            if observation is None:
-                observation = dict(self.env.get_observation())
-            observation["task_descriptions"] = prompt or self.task_description
-            actions = self.model.predict(observation, options={"mode": "eval"})
-            result = self.env.chunk_step(actions)
-            chunk_results.append(result)
-            if result.get("terminated") or result.get("truncated"):
-                break
-            # Reuse the obs chunk_step already returned instead of re-fetching it.
-            next_obs = result.get("observation")
-            observation = dict(next_obs) if isinstance(next_obs, dict) else None
-
+        session = getattr(self.env, "motion_session", None)
+        with session(policy=True) if session is not None else nullcontext():
+            for _ in range(int(max_chunks)):
+                self._check_cancelled()
+                if observation is None:
+                    observation = dict(self.env.get_observation())
+                observation["task_descriptions"] = prompt or self.task_description
+                actions = self.model.predict(observation, options={"mode": "eval"})
+                self._check_cancelled()  # Late predictions must not revive a cancelled task.
+                result = self.env.chunk_step(actions)
+                # RGB-D arrays stay in the policy loop; dump_state saves visual artifacts.
+                chunk_results.append(
+                    {
+                        key: value
+                        for key, value in result.items()
+                        if key != "observation"
+                    }
+                )
+                if result.get("terminated") or result.get("truncated"):
+                    break
+                # Reuse the obs chunk_step already returned instead of re-fetching it.
+                next_obs = result.get("observation")
+                observation = dict(next_obs) if isinstance(next_obs, dict) else None
         return ToolResult(
             data={
                 "ok": True,
@@ -181,19 +191,42 @@ def view_env_state(
     state: EnvState,
 ) -> ToolResult:
     """Read a Franka state snapshot and its synchronized RGB images."""
+    import io
+
+    from PIL import Image
+
     images: list[bytes] = []
     record = state.get(step)
     output = record.to_blob()
-    if state.exists("wrist.png", step=record.step_idx):
-        output["image_wrist_path"] = str(
-            state.artifact_path("wrist.png", step=record.step_idx)
+    output["image_coordinate_convention"] = (
+        "Use zero-based pixels of the attached image: origin at top-left, "
+        "row=y increases downward, col=x increases rightward. Do not use "
+        "normalized coordinates or manually flip/rotate pixels; back_project "
+        "applies intrinsics_pixel_transform internally."
+    )
+    output["attached_images"] = []
+    for camera, name, path_key in (
+        ("third_person", "camera.png", "image_cam_path"),
+        ("wrist", "wrist.png", "image_wrist_path"),
+    ):
+        if not state.exists(name, step=record.step_idx):
+            continue
+        image_bytes = state.load_bytes(name, step=record.step_idx)
+        with Image.open(io.BytesIO(image_bytes)) as image:
+            width, height = image.size
+        output[path_key] = str(state.artifact_path(name, step=record.step_idx))
+        output["attached_images"].append(
+            {
+                "image_index": len(images) + 1,
+                "camera": camera,
+                "artifact": name,
+                "width": width,
+                "height": height,
+                "row_range": [0, height - 1],
+                "col_range": [0, width - 1],
+            }
         )
-        images.append(state.load_bytes("wrist.png", step=record.step_idx))
-    if state.exists("camera.png", step=record.step_idx):
-        output["image_cam_path"] = str(
-            state.artifact_path("camera.png", step=record.step_idx)
-        )
-        images.insert(0, state.load_bytes("camera.png", step=record.step_idx))
+        images.append(image_bytes)
     return ToolResult(data=output, images=images)
 
 

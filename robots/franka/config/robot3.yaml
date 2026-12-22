@@ -30,15 +30,25 @@ vla:
   model_path: null
 
 native_control:
+  # Cartesian task arrival tolerances (position in meters, orientation in radians).
+  translation_tolerance_m: 0.015
+  rotation_tolerance_rad: 0.1
   # Policy action mapping is independent of Cartesian joint_delta_scale.
   droid_actions:
-    contract_id: droid_normalized_joint_velocity_local_limits_v1
+    contract_id: droid_measured_anchor_binary_gripper_v4
     frequency_hz: 15.0
+    # OpenPI DROID open_loop_horizon: execute a prefix, then re-observe.
     execution_horizon: 8
+    reference_lead_rad: 0.05
+    policy_wait_timeout_s: 5.0
   camera_urls:
     external: http://127.0.0.1:8766/raw/base
     wrist: http://127.0.0.1:8765/raw/wrist
-  cpu: 10
+  # CPU 19 owns libfranka's 1 kHz callback. CPU 13 follows RoboLab's
+  # status/health traffic placement, separate from control/IRQ work.
+  cpu: 19
+  command_cpu: 13
+  gil_switch_interval_s: 0.001
   pi05_bridge:
     enabled: true
     # Imported RoboLab Panda torque controller. Startup still validates the
@@ -46,10 +56,16 @@ native_control:
     executable: build/pi05_control/robolab_pi05_franka_bridge
     config: pi05_control/config/bridge.robolab.example.json
     socket: /tmp/rpent-pi05-franka.sock
-    control_hz: 15.0
+    # Legacy adapter metadata only; C++ schedules 15 Hz action blocks.
+    control_hz: 100.0
     startup_timeout_s: 5.0
     request_timeout_s: 0.5
     gripper_timeout_s: 8.0
+  # RoboLab/DROID home pose from droid_home_no_camera.json. The pose was
+  # visually accepted, but the operator must still confirm scene clearance.
+  home_q: [0.0, -0.6283185307179586, 0.0, -2.5132741228718345, 0.0, 1.8849555921538759, 0.0]
+  home_tolerance_rad: 0.03
+  home_timeout_s: 20.0
   # Motion ownership is controlled directly by the local operator Dashboard.
 
 # Open-Teach SingleArmBot.apk network and bounded retargeting contract.
@@ -90,5 +106,5 @@ workspace:
 perception:
   calibration_valid: true
   calibration:
-    external: robots/franka/config/calibration/kinect_v2_robot60_20261105.yaml
+    external: robots/franka/config/calibration/kinect_v2_robot60_20261116.yaml
     wrist: robots/franka/config/calibration/d405_robot60_20261105.yaml

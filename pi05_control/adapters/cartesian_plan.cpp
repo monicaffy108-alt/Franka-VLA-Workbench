@@ -43,7 +43,6 @@ int main() {
    auto pose=ctrl.compute_ee_pose(ctrl.q_target());
    Matrix sample=Matrix::Identity();sample.block<3,3>(0,0)=pose.orientation.toRotationMatrix();sample.block<3,1>(0,3)=pose.position;
    poses.push_back(std::vector<double>(sample.data(),sample.data()+16));
-   for(int i=0;i<7;++i) if(std::abs(ctrl.q_target()[i]-q[i])>.05)throw std::runtime_error("Cartesian plan exceeds 0.05 rad seed envelope");
    Eigen::Vector3d dp=goal.block<3,1>(0,3)-pose.position;
    Eigen::AngleAxisd aa(Eigen::Quaterniond(goal.block<3,3>(0,0))*pose.orientation.conjugate());
    Eigen::Vector3d dr=aa.axis()*aa.angle();pe=dp.norm();re=dr.norm();

@@ -1,0 +1,56 @@
+{
+  "schema": "rpent.kinect_local_depth_compensation.v1",
+  "date": "2026-11-16",
+  "applies_to": {
+    "camera_serial": "277805633947",
+    "surface": "current matte paper-covered table region",
+    "approx_display_pixel_roi": [
+      [
+        261,
+        304
+      ],
+      [
+        344,
+        304
+      ],
+      [
+        348,
+        350
+      ],
+      [
+        261,
+        350
+      ]
+    ],
+    "measured_depth_range_m": "approximately 0.58-0.68"
+  },
+  "recommended": {
+    "model": "constant_camera_z_offset",
+    "correction_m": -0.0135,
+    "formula": "corrected_depth_m = raw_depth_m - 0.0135",
+    "reason": "Robust frame-wise paper bias median is 13.48 mm; rounded to 13.5 mm."
+  },
+  "validation": {
+    "frames": 20,
+    "framewise_bias_mean_mm": 13.5587,
+    "framewise_bias_std_mm": 0.2693,
+    "framewise_bias_min_mm": 13.2615,
+    "framewise_bias_max_mm": 14.0793,
+    "base_z_rms_before_mm": 9.0597,
+    "base_z_rms_after_constant_mm": 1.6515,
+    "base_z_p05_p95_after_constant_mm": [
+      -3.0778,
+      2.3729
+    ]
+  },
+  "optional_affine_model": {
+    "status": "diagnostic_only_not_recommended_for_runtime_yet",
+    "bias_mm_formula": "13.712728 - 0.015336*(u-304.914) + 0.127323*(v-327.313)",
+    "base_z_rms_mm": 1.1779,
+    "reason_not_enabled": "Only one small paper placement was measured; the slope may encode paper flatness or local calibration residual and has not been validated at another location."
+  },
+  "restrictions": [
+    "Do not apply this correction to exposed metal; its measured bias varies by location from about 17.5 to 35.6 mm.",
+    "Do not apply globally to objects above the table without a multi-distance validation."
+  ]
+}

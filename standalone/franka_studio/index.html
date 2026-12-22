@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4f5">
+  <meta name="description" content="Franka Studio：从两个视角观察单臂 Franka、查看状态和准备任务草稿。">
+  <title>Franka Studio — 工作台</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./studio.css">
+  <script src="./studio.js" defer></script>
+</head>
+<body id="top">
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="m17 10 4-2v8l-4-2"/></symbol>
+    <symbol id="i-draft" viewBox="0 0 24 24"><path d="M12 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8m-6 5h4m-4 4h2m5 4 1-4 6-6 3 3-6 6z"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1.2 7.3M3 5v5h5m4-3v5l3 2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21s7-3 7-9V5l-7-3-7 3v7c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-6 6M4 20l6-6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m7 17 10-10M7 7h10v10"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M6 8h12M6 16h12m-2-12 4 4-4 4M8 12l-4 4 4 4"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">跳到工作台</a>
+  <div class="app-window">
+    <header class="topbar">
+      <a href="#top" class="brand"><img src="./icon.svg" alt="" width="27" height="27"> <strong>Franka</strong><span>Studio</span></a>
+      <form class="site-search" role="search" id="search-form" autocomplete="off">
+        <div class="search-field">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="site-search" placeholder="搜索相机、状态或任务…" aria-label="搜索工作台" aria-controls="search-results">
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <div class="search-results" id="search-results" hidden></div>
+      </form>
+      <div class="topbar-actions">
+        <a class="mode-switch" id="mode-switch" hidden><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg><span>查看演示</span></a>
+        <span class="pill mode-pill" id="mode-label"><i aria-hidden="true"></i><span>演示模式</span></span>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <aside class="sidebar" aria-label="工作台导航">
+        <nav class="sidebar-inner" aria-label="主导航">
+          <div class="nav-group">
+            <a class="nav-item" href="#top" data-section="top" aria-current="location"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>概览</a>
+            <a class="nav-item" href="#monitor" data-section="monitor"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg>相机视角</a>
+            <a class="nav-item" href="#draft" data-section="draft"><svg class="icon" aria-hidden="true"><use href="#i-draft"/></svg>任务草稿</a>
+          </div>
+          <div class="nav-group nav-workspace">
+            <h2>工作站</h2>
+            <a class="nav-item" href="#robot" data-section="robot"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg>机械臂状态</a>
+            <a class="nav-item" href="#activity" data-section="activity"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>观测记录</a>
+            <a class="nav-item" id="original-link" target="_blank" rel="noopener" hidden><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>原版控制台</a>
+          </div>
+          <div class="nav-group nav-cameras">
+            <h2>相机</h2>
+            <a href="#monitor" class="nav-camera" data-camera="external"><span class="camera-number">01</span><span>固定外部</span><i data-camera-dot="external" aria-hidden="true"></i></a>
+            <a href="#monitor" class="nav-camera" data-camera="wrist"><span class="camera-number">02</span><span>腕部视角</span><i data-camera-dot="wrist" aria-hidden="true"></i></a>
+          </div>
+          <div class="sidebar-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>只读工作台</span></div>
+        </nav>
+      </aside>
+
+      <main class="board" id="main">
+        <header class="board-head"><h1>概览</h1><span class="board-meta">RPent <span aria-hidden="true">/</span> 单臂工作站</span></header>
+
+        <section class="feature-grid" id="monitor" aria-labelledby="vision-title">
+          <article class="feature-card">
+            <div class="feature-copy">
+              <p class="eyebrow"><i aria-hidden="true"></i> 当前视角</p>
+              <h2 id="vision-title">固定外部相机</h2>
+              <p id="vision-description">从固定机位看清机械臂和整个工作区。</p>
+              <button type="button" class="feature-button" id="zoom"><svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>放大画面</button>
+            </div>
+            <div class="viewport spotlight-viewport" id="main-viewport">
+              <img class="feed-image" id="main-image" alt="" hidden>
+              <div class="feed-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span id="main-placeholder">正在加载画面…</span></div>
+              <div class="viewport-top"><span class="overlay-tag" id="main-id">CAM 01</span><span class="overlay-tag frame-badge" id="main-badge"><i aria-hidden="true"></i><span>加载中</span></span></div>
+              <div class="viewport-bottom">
+                <div class="view-dots" role="group" aria-label="切换主画面">
+                  <button type="button" data-view="external" aria-pressed="true" aria-label="固定外部视角"></button>
+                  <button type="button" data-view="wrist" aria-pressed="false" aria-label="切换到腕部视角"></button>
+                </div>
+                <button type="button" id="preview-toggle" class="overlay-button" aria-label="暂停相机预览" aria-pressed="false" title="暂停相机预览" hidden><svg class="icon" aria-hidden="true"><use id="preview-toggle-icon" href="#i-pause"/></svg></button>
+              </div>
+            </div>
+          </article>
+
+          <div class="compact-list" aria-label="相机与快捷入口">
+            <button class="compact-item" type="button" data-view="external" aria-pressed="true">
+              <span class="thumb camera-thumb"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><img id="external-thumb" alt="" hidden></span>
+              <span class="compact-copy"><strong>固定外部相机</strong><small>Kinect V2</small><small class="compact-status" id="external-state">连接中</small></span>
+            </button>
+            <button class="compact-item" type="button" data-view="wrist" aria-pressed="false">
+              <span class="thumb camera-thumb"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><img id="wrist-thumb" alt="" hidden></span>
+              <span class="compact-copy"><strong>腕部相机</strong><small>RealSense D405</small><small class="compact-status" id="wrist-state">连接中</small></span>
+            </button>
+            <a class="compact-item" href="#robot">
+              <span class="thumb art-thumb"><img src="./media/hero-arm.webp" alt="" width="1448" height="1086"></span>
+              <span class="compact-copy"><strong>机械臂状态</strong><small id="robot-summary">正在读取</small></span>
+            </a>
+            <a class="compact-item" href="#draft">
+              <span class="thumb"><img src="./media/task-studio.webp" alt="" width="960" height="540"></span>
+              <span class="compact-copy"><strong>任务草稿</strong><small>准备下一条指令</small></span>
+            </a>
+          </div>
+        </section>
+
+        <section class="library" aria-labelledby="library-title">
+          <header class="section-heading"><h2 id="library-title">快速访问</h2><a class="quiet-link" href="#station">工作站详情<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a></header>
+          <div class="library-grid">
+            <a class="library-card" href="#monitor" data-camera="external">
+              <span class="card-image"><img src="./media/demo-bench.webp" alt="" width="1280" height="720"><span>CAM 01</span></span>
+              <strong>固定外部相机</strong>
+              <small>从全局看工作区</small>
+            </a>
+            <a class="library-card" href="#monitor" data-camera="wrist">
+              <span class="card-image"><img src="./media/demo-wrist.webp" alt="" width="1024" height="576"><span>CAM 02</span></span>
+              <strong>腕部相机</strong>
+              <small>从近处看夹爪与目标</small>
+            </a>
+            <a class="library-card" href="#robot">
+              <span class="card-image arm-cover"><img src="./media/hero-arm.webp" alt="" width="1448" height="1086"><span>STATE</span></span>
+              <strong>机械臂状态</strong>
+              <small>查看活动和动作使能</small>
+            </a>
+            <a class="library-card" href="#draft">
+              <span class="card-image"><img src="./media/task-studio.webp" alt="" width="960" height="540"><span>DRAFT</span></span>
+              <strong>任务草稿</strong>
+              <small>生成并复制 RPent 指令</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="station" id="station" aria-labelledby="station-title">
+          <header class="section-heading"><h2 id="station-title">工作站详情</h2><span class="station-note" id="mode-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>示意画面，未连接真机</span></span></header>
+          <div class="details-grid">
+            <section class="detail-panel robot" id="robot" aria-labelledby="robot-title">
+              <header class="detail-head"><h3 id="robot-title">机械臂状态</h3><span class="pill" id="robot-badge"><i aria-hidden="true"></i><span>连接中</span></span></header>
+              <dl class="robot-values">
+                <div><dt>当前活动</dt><dd id="robot-busy">—</dd></div>
+                <div><dt>动作使能</dt><dd id="robot-motion">—</dd></div>
+              </dl>
+              <p class="detail-note" id="frame-summary">—</p>
+            </section>
+            <section class="detail-panel draft" id="draft" aria-labelledby="draft-title">
+              <header class="detail-head"><h3 id="draft-title">任务草稿</h3><span class="pill">仅此页面</span></header>
+              <form id="draft-form">
+                <label>任务类型<select id="task-id" name="task"><option value="1">VLA 抓取</option><option value="0">基础动作验证</option></select></label>
+                <label>任务描述<textarea id="instruction" rows="2" maxlength="360" placeholder="例如：抓起工作台中央的蓝色积木。" required></textarea></label>
+                <div class="draft-actions"><span id="draft-feedback" role="status">只生成文本，不提交任务。</span><button class="primary-button" type="submit">生成指令</button></div>
+                <div class="command" id="command-box" hidden><code id="command-text"></code><button type="button" id="copy-command" class="copy-button"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>复制</button></div>
+              </form>
+            </section>
+            <section class="detail-panel activity" id="activity" aria-labelledby="activity-title">
+              <header class="detail-head"><h3 id="activity-title">观测记录</h3><span class="pill">本次会话</span></header>
+              <ul class="event-list" id="event-list" aria-label="观测事件"></ul>
+            </section>
+          </div>
+        </section>
+        <footer class="board-footer"><span>Franka Studio · RPent</span><a href="#top">回到顶部 ↑</a></footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
+    <header class="viewer-head"><div><p id="viewer-mode">主画面</p><h2 id="viewer-title">固定外部相机</h2></div><button id="close-viewer" class="viewer-close" type="button" aria-label="关闭放大画面"><svg class="icon" aria-hidden="true"><use href="#i-cross"/></svg></button></header>
+    <div class="viewport viewer-viewport"><img class="feed-image" id="viewer-image" alt="" hidden><div class="feed-placeholder"><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span id="viewer-placeholder">等待画面</span></div></div>
+  </dialog>
+</body>
+</html>

@@ -96,6 +96,32 @@ setting. Joint limits and collision thresholds do not define table or obstacle
 exclusion zones. Offline model convergence does not establish physical
 trajectory accuracy or synchronized joint tracking.
 
+A feedback age above 50 ms stops the bridge; do not increase this limit to
+hide communication faults. A ``communication_constraints_violation`` in the
+bridge log identifies an FCI communication fault, not a camera or planner timeout.
+Inspect the referenced bridge log and fault history before enabling motion again.
+``control.last_fault`` preserves the most recent command-loop fault and its
+feedback age, callback gaps, and command success rate when available.
+After a successful operator enable, ``last_result`` and the current bridge error
+are cleared, while ``last_fault`` remains explicitly historical for that Env
+process. Fault diagnostics are also written to the Env log. Fault records also retain
+``q``, ``dq``, ``q_reference``, ``holding``, ``hold_ready``, ``arm_held``,
+``grip_hold``, ``grip_stop_epoch``, ``grip_stop_ack``, and ``applied_sequence``.
+The RoboLab torque hold checks measured joint speeds against 0.01 rad/s;
+``hold_ready`` is not simply a command acknowledgement. Hold flags and queued
+joint data are sampled across threads, not captured as one atomic snapshot.
+
+``move_delta`` and ``rotate_delta`` do not warn, reject, or clip targets based
+on the teleoperation step caps. The ``max_translation_step_m`` and
+``max_rotation_step_rad`` settings apply to stream control only. Motion enable,
+finite inputs, configured workspace checks, planning convergence, joint limits,
+progress/time limits, and controller protections still apply.
+
+Cartesian planning uses RoboLab's per-iteration joint-step caps and absolute
+joint limits, without an additional cumulative 0.05 rad bound from the seed.
+Invalid planner output and non-convergence reject the target before
+transmission. This does not enable motion or suppress runtime fault stops.
+
 Bridge feedback includes joint reference and torque diagnostics
 (``q_reference``, ``tau_command``, ``tau_J_d``, ``tau_ext_hat_filtered``).
 Cartesian primitives stop after ``native_control.cartesian_progress_timeout_s``
@@ -116,6 +142,17 @@ observation tools, but ``vla_grasp`` reports that the policy is unavailable.
 No automatic recovery or homing is added.
 The existing operator Dashboard can attach to a separately managed native Env;
 its explicit motion controls remain separate from planner tools.
+Once enabled by the operator, motion stays enabled between Dashboard tasks;
+finishing a task does not stop the shared bridge. Use **Stop & disarm** before
+leaving the station. Closing the browser is not a stop command. Non-Dashboard
+CLI cleanup still disarms the native Env, and fault-triggered stops remain active.
+
+Use **Return home** in the Franka panel to move to ``native_control.home_q``.
+Finish the active task, enable motion, then confirm that the workspace is clear.
+Homing moves the arm to the configured joints, then opens the gripper to its
+configured maximum width, verifies joint error against the configured
+tolerance, and stops the bridge on failure. It is not an automatic collision-free
+path planner; the operator must check the return path.
 
 
 Install
@@ -391,6 +428,13 @@ A synthetic inference returning finite ``[15, 8]`` actions establishes only the
 model interface, not hardware execution, calibration accuracy, or task success.
 Missing views must not be replaced with zeros or duplicate feeds.
 
+The camera area shares one viewer between live feeds and captured images/playback.
+Use the left/right arrows to switch pages; selecting a historical action opens
+the captured-image page. Motion controls remain available below the viewer. Use the left conversation
+composer for instructions; ``/rpent-task 0 <instruction>`` starts a new task.
+Tool returns have a separate, initially collapsed disclosure inside each tool
+call group; expanding all tool calls does not expand their return values.
+
 The Franka panel's **Reconnect Franka** action records the current motion state,
 stops control, restarts the fixed ``rpent-native.service``, and waits for the Env
 to recover. Motion is restored when it was enabled before reconnection; it stays
@@ -404,22 +448,65 @@ tunnel. The launcher never starts, restarts, or stops the remote model process.
 DROID action conversion and observation horizon
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-For the native backend, ``native_control.droid_actions`` selects contract
-``droid_normalized_joint_velocity_local_limits_v1`` with ``frequency_hz: 15.0``
-and ``execution_horizon: 8`` (integer 1–8). Each step computes
-``v=clip(action,-1,1)*min(3.0,max_velocity)`` and
-``q_target=clip(q_measured+v/15,joint_lower,joint_upper)``. The configured bridge
-velocity limits give 0.02 rad/step for J1–J4 and 0.0266667 rad/step for J5–J7.
-Cartesian ``joint_delta_scale`` is independent. The gripper channel stays
-continuous position, 0=open and 1=closed; no binary threshold is applied.
+For the native backend, ``native_control.droid_actions`` selects
+``droid_measured_anchor_binary_gripper_v4`` at 15 Hz. This is an RPent
+execution adaptation for the official DROID policy, not the RoboLab Stage-1
+0.05-rad training codec. DROID decoding remains ``delta_q=0.2*clip(action,-1,1)``.
+Each new policy row samples the current measured joints and forms
+``raw_target = measured_q + delta_q`` once. Neither a previous target nor the
+chunk's initial measurement is reused as the next row's anchor. The existing
+``min(reference_lead_rad,max_tracking_error)`` lead bound still applies;
+``reference_lead_rad`` defaults to 0.05 rad and must be in (0, 0.05]. Targets
+outside the configured joint limits are still rejected. Between rows, feedback
+may tighten the existing target bound, but must not reapply the row's delta.
+Zero joint actions target that step's measured position, not an old residual;
+they are not an immediate stop command. This is DROID measured anchoring with
+local protections, not an exact replica of its original controller dynamics.
 
-The client requires finite ``[15,8]`` predictions, checks the advertised chunk
-length and rejects a conflicting advertised embodiment. Legacy status without
-an embodiment does not verify remote model identity or action semantics.
-The Env executes at most the first eight steps and returns fresh observations;
-``vla_grasp`` discards the remaining steps and predicts again. Eight steps take
-about 0.53 s, excluding observation and inference latency. Torque gains, lower
-level slew limits and physical tracking are separate from this mapping.
+One ``vla_grasp`` owns the lease across observation, inference and all blocks.
+Normal block completion holds the arm reference without stopping the gripper.
+Each row in the next block samples fresh measured joints, independently of the
+previous block's reference. Final completion, cancellation or faults stop
+arm/gripper motion and clear reference ownership; separate primitive calls
+cannot inherit it. Python checks cancellation
+after inference as well as before it. The independent policy wait deadline is
+``policy_wait_timeout_s`` (default 5 s, allowed (0, 30]); camera/observation latency
+counts toward it. Owner heartbeats do not extend this deadline. A late prediction
+cannot resume expired motion. Failure is fail-closed, not an automatic retry.
+The C++ block-end deadline also operates if the Python owner hangs.
+
+The DROID gripper action is binary: values greater than 0.5 request closed,
+otherwise open. Measured gripper observations stay continuous (0=open, 1=closed).
+Repeated identical targets do not produce new gripper commands. Predictions
+alternating across 0.5 can still change targets; no unvalidated hysteresis is
+silently applied. Neither a completed block nor a closed command proves grasp
+success. Existing controller gains, velocity feedforward, slew/torque bounds,
+collision limits and Robotiq force settings remain unchanged.
+
+``execution_horizon`` defaults to 8 (integer 1–15), matching the OpenPI
+DROID example's ``open_loop_horizon``. The model still predicts 15 actions;
+the default executes only the first 8, discards the remaining 7, and re-observes
+before predicting again. Eight actions take approximately 0.53 s at 15 Hz,
+plus settling, observation and inference. ``vla_grasp(max_chunks=8)`` keeps its current default
+(range 1–20). This version remains synchronous; it does not add asynchronous RTC
+or a queue that repeats stale actions. Reports retain the last-step summary and add ``execution.policy_trace``:
+one record per attempted policy row, including monotonic time, raw action,
+measured joints/velocities, decoded delta, unbounded and bounded targets, the
+low-level reference immediately before that row, and per-joint limiting/rejection
+flags. The trace has its own task sequence and retains the last policy block
+through final hold. ``dropped_total`` reports diagnostic queue overflow;
+telemetry loss does not gate motion. The RT callback only pushes fixed-size
+records; the server serializes them outside the RT loop. These policy-rate
+samples are not a full 1 kHz tracking trace or the final settled measurement.
+
+Rebuild the configured bridge, then restart Native Env and RPent/Dashboard while
+idle to activate this contract. Old bridge/Env contracts are rejected; the launcher
+will not reuse them as compatible. This is an intentional breaking action-contract
+change; custom configurations naming v2 or v3 must be explicitly updated. Do not change
+the underlying bridge calibration to match a policy codec. No model-server reload
+is needed. Offline tests do not validate real grasp performance or establish safe
+physical settings; first validate saved observations/actions and operator-supervised
+small motions in a clear workspace.
 
 ``python -m robots.franka.droid_shadow --help`` describes observation/action
 replay without hardware control. Recorded NPZ inputs carry external/wrist RGB
@@ -432,3 +519,59 @@ Stop the Run
 ------------
 
 Press Ctrl+C in the terminal to request RPent shutdown; use the hardware emergency stop for an emergency. Check the arm and gripper before shutting down services through the controller’s shutdown procedure.
+
+
+Task execution and session health
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Python submits each goal, home operation, or action block once. The C++ executor
+owns the 15 Hz action schedule, measured-state reference updates, arrival checks,
+progress/deadline enforcement, cancellation, and final arm/gripper hold. Python
+reads status at 10 Hz; it does not replay a target to keep motion alive.
+
+The native server sends independent 5 Hz owner heartbeats. The C++ lease uses
+``session_timeout_s`` from the bridge JSON (default 1 second, range 0.6–5).
+Missing heartbeats stop the session; state reads and C++ execution never renew
+this lease. A separate remote task-owner lease is renewed by the RPent caller
+every 0.4 seconds and expires after 2 seconds. Thus a surviving native-server
+thread cannot hide a disconnected caller. Normal completion releases the remote
+lease only after hold; the enabled local backend then owns idle hold.
+
+``env.cancel`` requests cancellation for the matching owner; inspect
+``env.control_status`` / ``executor_task`` for the terminal result. A fault or
+lost acknowledgement requires stop and explicit re-enable, not automatic retry.
+Dashboard homing uses the same lease. Local Quest samples are bounded,
+replaceable 0.2-second targets; C++ holds when samples stop arriving.
+Rebuild the bridge before using this protocol; NativeBackend requires
+``task_control_version: 1``. These offline changes do not replace operator-led
+hardware validation of communication reliability.
+
+Authorization follows RoboLab: first run the separate
+``robots/franka/fix_fci_network_priority.py --robot-ip <IP> --apply`` helper with
+sudo while control is stopped; then start the Bridge as the ordinary operator.
+Network priorities remain at maximum FIFO (normally 99) until explicit rollback
+or reboot. The Bridge only verifies these settings and never changes them.
+Do not grant capabilities to the Bridge. The control thread obtains its own
+FIFO priority through the operator's ``rtprio >= 99`` permission; ordinary
+``priority``/nice must remain 0. The helper saves root-owned rollback records,
+validates thread identity, and shares a lock with the Bridge. See
+``pi05_control/README.md`` for commands and limitations.
+``start_all.sh --enable-motion`` now checks these settings before starting new
+components and invokes only the preparation helper with sudo when needed, then
+verifies again. Interactive sudo may request a password; non-interactive startup
+uses ``sudo -n`` and fails if authorization is unavailable. Ready settings and
+already-enabled compatible Envs are reused without sudo; an existing disarmed
+Env is checked before enabling. Startup without ``--enable-motion`` does not
+request sudo. Never run the whole launcher as root. Highest priority does not
+establish a communication fix.
+
+To restore network priorities automatically after reboot, install
+``robots/franka/install_network_priority_service.py --robot-ip <IP>`` with sudo.
+It installs a root-owned standalone helper and enables
+``rpent-fci-network.service`` for the next boot, without changing current
+priorities or starting motion. The service rediscovers current kernel threads
+after the network is ready, then reuses the preparation/backup checks. It does
+not execute workspace code as root. Check service logs after reboot; Bridge
+startup still verifies live priorities. Disable the service to stop future
+reapplication, then use a current-boot backup for explicit rollback. Reinstall
+after changing the helper or robot IP; see ``pi05_control/README.md``.

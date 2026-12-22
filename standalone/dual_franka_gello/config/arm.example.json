@@ -1,0 +1,44 @@
+{
+  "hardware_verified": false,
+  "automatic_error_recovery": false,
+  "max_state_sequence_lag": 50,
+  "mock_initial_q": [0.0, -0.6283185307179586, 0.0, -2.5132741228718345, 0.0, 1.8849555921538759, 0.7853981633974483],
+  "realtime": {
+    "control_cpu": 2,
+    "priority": 80
+  },
+  "control": {
+    "joint_lower": [-2.8973, -1.7628, -2.8973, -3.0718, -2.8973, -0.0175, -2.8973],
+    "joint_upper": [2.8973, 1.7628, 2.8973, -0.0698, 2.8973, 3.7525, 2.8973],
+    "max_velocity": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+    "max_acceleration": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],
+    "kp": [120.0, 120.0, 120.0, 120.0, 120.0, 150.0, 90.0],
+    "kd": [20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0],
+    "max_torque": [60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 60.0],
+    "command_timeout_s": 0.25,
+    "max_reference_lead_rad": 0.0,
+    "velocity_feedforward": 1.0,
+    "target_filter_alpha": 1.0,
+    "boundary_margin_rad": 0.05
+  },
+  "hand": {
+    "max_width": 0.08,
+    "speed": 0.08,
+    "force": 20.0,
+    "epsilon_inner": 0.005,
+    "epsilon_outer": 0.08,
+    "command_deadband": 0.001,
+    "retarget_tolerance": 0.002,
+    "close_width": 0.0,
+    "close_mode": "grasp"
+  },
+  "robot": {
+    "collision_torque": [20.0, 20.0, 20.0, 20.0, 18.0, 18.0, 18.0],
+    "collision_force": [20.0, 20.0, 20.0, 15.0, 15.0, 15.0],
+    "joint_impedance": [600.0, 600.0, 600.0, 600.0, 250.0, 150.0, 50.0],
+    "expected_tool": null,
+    "load_mass": 0.0,
+    "load_center": [0.0, 0.0, 0.0],
+    "load_inertia": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  }
+}

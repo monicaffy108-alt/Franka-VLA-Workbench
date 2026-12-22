@@ -75,6 +75,10 @@ RPent 通过一个 CLI 参数选择 Agentic Planner 的后端：
 - ``--max-tokens`` —— 单次 LLM 回复的 token 上限（默认 ``8192``）。
 - ``--no-images`` —— 不向模型发送图片字节；纯文本模型必须加此参数。此时智能体只依赖文本状态推理，任务表现可能不够理想。
 
+工具参数校验失败时，调用及具体错误会写入会话记录并返回模型，不会执行机器人工具。
+重复的无效调用仍受 ``--max-turns`` 和规划器超时限制；RPent 不会猜填缺失的坐标或其他必填参数。
+工具调用记录同时保留 ``raw_input`` 和解析后的 ``input``，用于区分空参数内容与显式空 JSON 对象。
+
 终端交互方式见 :ref:`终端交互 <quickstart-interactive>`。
 
 .. _planner-claude-code:

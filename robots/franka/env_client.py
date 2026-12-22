@@ -16,6 +16,9 @@
 
 from __future__ import annotations
 
+import threading
+import uuid
+from contextlib import contextmanager
 from typing import Any
 
 import numpy as np
@@ -37,8 +40,16 @@ class FrankaEnvClient(BaseEnvClient):
         "env.chunk_step": 300.0,
     }
 
-    def __init__(self, client: RpcClient, *, reset_on_connect: bool = True) -> None:
+    def __init__(
+        self,
+        client: RpcClient,
+        *,
+        reset_on_connect: bool = True,
+        disarm_on_close: bool = True,
+    ) -> None:
         self._client = client
+        self._lease = threading.local()
+        self._disarm_on_close = disarm_on_close
         self._last_states: np.ndarray | None = None
         self.meta = self._client.call(
             "env.get_env_meta", timeout_s=self._TIMEOUT_S["default"]
@@ -47,8 +58,8 @@ class FrankaEnvClient(BaseEnvClient):
             self.reset()
 
     def close(self) -> None:
-        """Disarm an attached native DROID Env without closing its server."""
-        if self.meta.get("backend") == "pi05_droid":
+        """Release this task client; shared Dashboard control stays operator-owned."""
+        if self._disarm_on_close and self.meta.get("backend") == "pi05_droid":
             self._client.call("env.stop", timeout_s=self._TIMEOUT_S["default"])
 
     def reset(self) -> dict[str, Any]:
@@ -79,14 +90,121 @@ class FrankaEnvClient(BaseEnvClient):
         self.last_obs = observation
         return observation
 
+    def get_wrist_observation(self) -> dict[str, Any]:
+        """Read the native Env's single-camera policy observation."""
+        return self._client.call(
+            "env.get_wrist_observation", timeout_s=self._TIMEOUT_S["default"]
+        )
+
     def get_camera_meta(self) -> dict[str, Any] | None:
         return self._client.call(
             "env.get_camera_meta",
             timeout_s=self._TIMEOUT_S["default"],
         )
 
+    @contextmanager
+    def motion_session(self, *, policy: bool = False):
+        """Own one operation, including bounded inference waits between chunks."""
+        if policy and (
+            self.meta.get("task_session_version") != 1
+            or self.meta.get("policy_session_version") != 1
+        ):
+            raise RuntimeError(
+                "Native Env requires restart for bounded DROID policy sessions"
+            )
+        if self.meta.get("task_session_version") != 1:
+            yield
+            return
+        if getattr(self._lease, "owner", None) is not None:
+            raise RuntimeError("nested Franka motion sessions are not supported")
+        owner = uuid.uuid4().hex
+        acquire = {"owner": owner}
+        if policy:
+            acquire["policy"] = True
+        self._client.call("env.task_session.acquire", kwargs=acquire, timeout_s=1.0)
+        stopped = threading.Event()
+        errors: list[Exception] = []
+        self._lease.owner, self._lease.errors = owner, errors
+
+        def renew() -> None:
+            while not stopped.wait(0.4):
+                try:
+                    self._client.call(
+                        "env.task_session.heartbeat",
+                        kwargs={"owner": owner},
+                        timeout_s=0.5,
+                    )
+                except Exception as exc:
+                    errors.append(exc)
+                    return  # No retries that could resurrect expired ownership.
+
+        worker = threading.Thread(target=renew, name="franka-task-health", daemon=True)
+        worker.start()
+        failed = False
+        try:
+            yield
+            if errors:
+                raise RuntimeError("Franka task session heartbeat failed") from errors[
+                    0
+                ]
+            if policy:
+                result = self._client.call(
+                    "env.policy_finish", kwargs={"_task_owner": owner}, timeout_s=5.0
+                )
+                if not result.get("ok") or result.get("status") != "held":
+                    raise RuntimeError("Franka policy did not finish in confirmed hold")
+        except BaseException:
+            failed = True
+            try:
+                self._client.call("env.stop", timeout_s=1.0)
+            except Exception:
+                pass  # Independent lease/watchdog still stops an unreachable peer.
+            raise
+        finally:
+            stopped.set()
+            worker.join(timeout=1.0)
+            self._lease.owner = None
+            self._lease.errors = []
+            try:
+                self._client.call(
+                    "env.task_session.release", kwargs={"owner": owner}, timeout_s=1.0
+                )
+            except Exception:
+                # Never leave a live policy owner detached after ambiguous release.
+                if policy:
+                    try:
+                        self._client.call("env.stop", timeout_s=1.0)
+                    except Exception:
+                        pass
+                    if not failed:
+                        raise
+
+    def _motion_call(self, method: str, **kwargs: Any) -> dict[str, Any]:
+        """Reuse an operation lease or acquire a single-command lease."""
+        if self.meta.get("task_session_version") != 1:
+            return self._client.call(method, **kwargs)
+        owner = getattr(self._lease, "owner", None)
+        if owner is None:
+            with self.motion_session():
+                return self._motion_call(method, **kwargs)
+        if self._lease.errors:
+            raise RuntimeError(
+                "Franka task session heartbeat failed"
+            ) from self._lease.errors[0]
+        kwargs["kwargs"] = {**kwargs.get("kwargs", {}), "_task_owner": owner}
+        result = self._client.call(method, **kwargs)
+        if result.get("status") == "cancelled" or result.get("ok") is False:
+            raise RuntimeError(
+                result.get("error") or "Franka motion failed or cancelled"
+            )
+        return result
+
+    def home(self) -> dict[str, Any]:
+        """Run operator homing with the same independent task-owner lease."""
+        return self._motion_call("env.home", timeout_s=120.0)
+
     def move_delta(self, delta_xyz: np.ndarray | list[float]) -> dict[str, Any]:
-        result = self._client.call(
+        result = self._motion_call(
             "env.move_delta",
             kwargs={"delta_xyz": np.asarray(delta_xyz, dtype=np.float32)},
             timeout_s=self._TIMEOUT_S["env.move_delta"],
@@ -95,7 +213,7 @@ class FrankaEnvClient(BaseEnvClient):
         return result
 
     def rotate_delta(self, delta_rpy: np.ndarray | list[float]) -> dict[str, Any]:
-        result = self._client.call(
+        result = self._motion_call(
             "env.rotate_delta",
             kwargs={"delta_rpy": np.asarray(delta_rpy, dtype=np.float32)},
             timeout_s=self._TIMEOUT_S["env.rotate_delta"],
@@ -103,8 +221,26 @@ class FrankaEnvClient(BaseEnvClient):
         self._remember_states(result.get("states"))
         return result
 
+    def move_pose_delta(
+        self,
+        delta_xyz: np.ndarray,
+        delta_rotvec: np.ndarray,
+        *,
+        gripper_open: bool | None = None,
+    ) -> dict[str, Any]:
+        """Submit one combined relative TCP and gripper goal via the native Env."""
+        return self._motion_call(
+            "env.move_pose_delta",
+            kwargs={
+                "delta_xyz": delta_xyz,
+                "delta_rotvec": delta_rotvec,
+                "gripper_open": gripper_open,
+            },
+            timeout_s=self._TIMEOUT_S["env.move_delta"],
+        )
+
     def set_gripper(self, *, open: bool) -> dict[str, Any]:
-        result = self._client.call(
+        result = self._motion_call(
             "env.set_gripper",
             kwargs={"open": bool(open)},
             timeout_s=self._TIMEOUT_S["env.set_gripper"],
@@ -112,13 +248,21 @@ class FrankaEnvClient(BaseEnvClient):
         self._remember_states(result.get("states"))
         return result
 
+    def smolvla_chunk_step(self, actions: np.ndarray) -> dict[str, Any]:
+        """Submit a wrist-only SmolVLA block for native IK and timed execution."""
+        return self._motion_call(
+            "env.smolvla_chunk_step",
+            kwargs={"actions": np.asarray(actions, dtype=np.float32)},
+            timeout_s=self._TIMEOUT_S["env.chunk_step"],
+        )
+
     def chunk_step(
         self,
         actions: np.ndarray,
         *,
         return_all_frames: bool = False,
     ) -> dict[str, Any]:
-        result = self._client.call(
+        result = self._motion_call(
             "env.chunk_step",
             kwargs={
                 "actions": np.asarray(actions, dtype=np.float32),

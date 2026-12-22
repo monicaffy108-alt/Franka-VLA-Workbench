@@ -293,8 +293,8 @@ def validate_card(card: dict) -> dict:
         if action in VLA_ACTIONS:
             if (
                 not args.get("prompt", "").strip()
-                or type(args.get("max_chunks", 4)) is not int
-                or not 1 <= args.get("max_chunks", 4) <= 20
+                or type(args.get("max_chunks", 8)) is not int
+                or not 1 <= args.get("max_chunks", 8) <= 20
             ):
                 raise ValueError("invalid VLA intent")
     return card

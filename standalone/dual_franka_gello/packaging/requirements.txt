@@ -1,0 +1,6 @@
+# Versions from the validated workstation; Ubuntu 24.04 uses Python 3.12.
+numpy==1.26.4
+pyserial==3.5
+setuptools==84.2.1
+wheel==0.45.1
+pytest==9.1.1

@@ -63,3 +63,55 @@ A separately compiled pristine upstream bridge was compared with the extended
 bridge under the same local configuration; both failed the 0.003 rad J1 baseline.
 Evidence is recorded in `logs/upstream_cpp_ab_20261102_111400/`. This does not
 establish mechanical friction or a libfranka version difference as the cause.
+
+
+RPent task-execution extension (2026-11-17)
+------------------------------------------
+
+`task_executor.hpp` is RPent-owned logic, not an upstream RoboLab snapshot.
+`bridge.cpp` and `core.hpp` now carry bounded task messages, native DROID block
+scheduling, measured-state settling/progress checks, terminal status, and
+independent owner-heartbeat expiry. The existing controller laws and physical
+limits remain in their owning motion implementations. Legacy stream clients
+retain their ordered command watchdog; NativeBackend explicitly claims task
+mode and requires version 1. These changes require rebuilding the bridge and
+do not establish hardware communication reliability.
+
+
+RPent realtime-priority startup extension (2026-11-17)
+----------------------------------------------------
+
+`network_priority.hpp` is RPent-owned discovery and verification logic. It
+adapts RoboLab's IRQ/softirq discovery to the local robot route. Authorization
+follows RoboLab's separate sudo preconfiguration model: the Python helper saves
+original scheduling in root-owned backups, applies maximum FIFO priority, and
+supports explicit rollback. The unprivileged Bridge holds a shared coordination
+lock and verifies settings before FCI; it neither changes nor restores network
+priorities. The requested maximum priority differs from upstream's FIFO 50
+network experiment. The control thread still requests maximum FIFO through
+its own user realtime permission. Controller gains and watchdog limits are
+unchanged. No system-level authorization is applied by repository editing.
+
+RPent adds an optional root-owned systemd boot helper for priority persistence.
+It rediscovers the current route and threads rather than replaying stored PIDs.
+This boot reapplication is an RPent extension, not upstream RoboLab behavior.
+Installation enables only future boots and does not start robot control.
+
+
+RPent DROID measured-anchor adaptation (2026-11-18)
+--------------------------------------------------
+
+The v4 task action contract samples measured joints once per new policy row and
+forms `measured_q + 0.2*clip(action,-1,1)`. It retains the existing lead and joint
+bounds, binary gripper threshold (>0.5), session ownership, and wait deadlines.
+It does not carry the v3 persistent target forward as the next row's anchor.
+
+The earlier v3 adaptation borrowed persistent-reference mechanics from
+`robolab-pi05-rlt-rtc` commit `adb5acbae0d65264f4c1dde80321020a6e73cb99`,
+`pi05_rlt_rtc/adapters/policy_reference.py` and `deployment/control_owner.py`.
+That custom Stage-1 codec and target accumulation are not the official DROID
+measured-position target semantics. V4 does not change the model output scale,
+RoboLab motion laws, gains, velocity feedforward, physical limits or deadlines.
+Per-policy-row diagnostics use fixed-size RT messages and non-RT serialization.
+This remains a locally protected execution adaptation, requiring separate
+physical validation; it is not a claim of identical upstream control dynamics.

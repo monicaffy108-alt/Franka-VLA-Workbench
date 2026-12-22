@@ -17,7 +17,7 @@ from robots.franka.camera_calibration import (
 from robots.franka.native_backend import NativeBackend
 
 ROOT = Path(__file__).resolve().parents[4]
-CALIBRATION = ROOT / "robots/franka/config/calibration/kinect_v2_robot60_20261105.yaml"
+CALIBRATION = ROOT / "robots/franka/config/calibration/kinect_v2_robot60_20261116.yaml"
 WRIST_CALIBRATION = ROOT / "robots/franka/config/calibration/d405_robot60_20261105.yaml"
 
 
@@ -60,6 +60,7 @@ def test_installed_transform_matches_rpent_optical_convention():
         native["matrix"] @ camera_point, np.linalg.inv(native["matrix"]) @ camera_point
     )
     validate_camera_contract(raw["camera_contract"], native)
+    assert native["depth_offset_m"] == pytest.approx(-0.011445692930637186)
 
 
 @pytest.mark.parametrize(

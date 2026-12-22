@@ -1,0 +1,236 @@
+{
+  "schema": "rpent.kinect_aruco_z0_depth_offset.v1",
+  "calibration": "robots/franka/config/calibration/kinect_v2_robot60_20261116.yaml",
+  "ground_truth_plane_z_m": 0.0,
+  "frames": 30,
+  "frame_numbers": [
+    1744405,
+    1744405,
+    1744411,
+    1744411,
+    1744416,
+    1744416,
+    1744422,
+    1744422,
+    1744427,
+    1744431,
+    1744431,
+    1744434,
+    1744438,
+    1744441,
+    1744441,
+    1744445,
+    1744445,
+    1744445,
+    1744453,
+    1744456,
+    1744459,
+    1744459,
+    1744463,
+    1744467,
+    1744467,
+    1744472,
+    1744472,
+    1744478,
+    1744478,
+    1744478
+  ],
+  "points": [
+    {
+      "group": "white",
+      "index": 1,
+      "pixel": [
+        238,
+        190
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.841,
+      "measured_depth_std_mm": 1.2736648783028546,
+      "expected_z0_depth_m": 0.8303774702409827,
+      "measured_minus_expected_mm": 10.62252975901723
+    },
+    {
+      "group": "white",
+      "index": 2,
+      "pixel": [
+        350,
+        190
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.833,
+      "measured_depth_std_mm": 0.9551032521262762,
+      "expected_z0_depth_m": 0.8211762671850423,
+      "measured_minus_expected_mm": 11.823732814957634
+    },
+    {
+      "group": "white",
+      "index": 3,
+      "pixel": [
+        355,
+        210
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.772,
+      "measured_depth_std_mm": 0.5120763831912409,
+      "expected_z0_depth_m": 0.7614207187646475,
+      "measured_minus_expected_mm": 10.579281235352568
+    },
+    {
+      "group": "white",
+      "index": 4,
+      "pixel": [
+        355,
+        235
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.712,
+      "measured_depth_std_mm": 0.6633249580710807,
+      "expected_z0_depth_m": 0.698303223287394,
+      "measured_minus_expected_mm": 13.69677671260594
+    },
+    {
+      "group": "white",
+      "index": 5,
+      "pixel": [
+        242,
+        248
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.6910000000000001,
+      "measured_depth_std_mm": 0.6368324391514273,
+      "expected_z0_depth_m": 0.6756041305971291,
+      "measured_minus_expected_mm": 15.395869402870964
+    },
+    {
+      "group": "white",
+      "index": 6,
+      "pixel": [
+        345,
+        248
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.6910000000000001,
+      "measured_depth_std_mm": 1.2806248474865725,
+      "expected_z0_depth_m": 0.6699870510333771,
+      "measured_minus_expected_mm": 21.01294896662298
+    },
+    {
+      "group": "printed",
+      "index": 1,
+      "pixel": [
+        265,
+        205
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.7945,
+      "measured_depth_std_mm": 0.8459051693633021,
+      "expected_z0_depth_m": 0.7820139779354444,
+      "measured_minus_expected_mm": 12.486022064555623
+    },
+    {
+      "group": "printed",
+      "index": 2,
+      "pixel": [
+        300,
+        205
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.792,
+      "measured_depth_std_mm": 0.7453559924999305,
+      "expected_z0_depth_m": 0.7794436889759184,
+      "measured_minus_expected_mm": 12.556311024081612
+    },
+    {
+      "group": "printed",
+      "index": 3,
+      "pixel": [
+        330,
+        205
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.788,
+      "measured_depth_std_mm": 0.912262145560268,
+      "expected_z0_depth_m": 0.7772539940715781,
+      "measured_minus_expected_mm": 10.746005928421898
+    },
+    {
+      "group": "printed",
+      "index": 4,
+      "pixel": [
+        265,
+        230
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.728,
+      "measured_depth_std_mm": 0.7371114795832,
+      "expected_z0_depth_m": 0.7155851127421272,
+      "measured_minus_expected_mm": 12.414887257872763
+    },
+    {
+      "group": "printed",
+      "index": 5,
+      "pixel": [
+        300,
+        230
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.7244999999999999,
+      "measured_depth_std_mm": 0.8850612031567843,
+      "expected_z0_depth_m": 0.7134323469536832,
+      "measured_minus_expected_mm": 11.067653046316739
+    },
+    {
+      "group": "printed",
+      "index": 6,
+      "pixel": [
+        330,
+        230
+      ],
+      "valid_frames": 30,
+      "measured_depth_median_m": 0.722,
+      "measured_depth_std_mm": 0.8844332774281074,
+      "expected_z0_depth_m": 0.7115974019577603,
+      "measured_minus_expected_mm": 10.402598042239642
+    }
+  ],
+  "group_bias_mm": {
+    "white": {
+      "count": 6,
+      "median": 12.760254763781788,
+      "mean": 13.855189815237885,
+      "std_across_points": 3.6272301181229682,
+      "min": 10.579281235352568,
+      "max": 21.01294896662298
+    },
+    "printed": {
+      "count": 6,
+      "median": 11.741270152094751,
+      "mean": 11.612246227248045,
+      "std_across_points": 0.8952818828025328,
+      "min": 10.402598042239642,
+      "max": 12.556311024081612
+    },
+    "all": {
+      "count": 12,
+      "median": 12.119310036415198,
+      "mean": 12.733718021242964,
+      "std_across_points": 2.8699935495524356,
+      "min": 10.402598042239642,
+      "max": 21.01294896662298
+    }
+  },
+  "printed_minus_white_median_mm": -1.0189846116870367,
+  "recommended_depth_additive_offset_mm": -12.119310036415198,
+  "convention": "corrected_depth_m = measured_depth_m + offset_m; paper plane is known base Z=0",
+  "robust_recommendation": {
+    "selection": "all 6 printed points plus white points W1-W4; excludes paper-edge W5-W6",
+    "count": 10,
+    "bias_median_mm": 11.445692930637186,
+    "bias_mean_mm": 11.639579788542164,
+    "bias_std_mm": 1.0601064071805653,
+    "bias_min_mm": 10.402598042239642,
+    "bias_max_mm": 13.69677671260594,
+    "recommended_depth_additive_offset_mm": -11.445692930637186,
+    "recommended_rounded_offset_m": -0.012
+  }
+}

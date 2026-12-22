@@ -44,6 +44,19 @@ int main() {
     require(!torque_config.tracking_error_exceeded(Joints{},lagged),"RoboLab torque path must not inherit position tracking abort");
 
     auto rc=fixture();rc["max_feedback_gap_s"]=.01;const Config rconfig(rc);
+    RobolabMotion hold_diagnostic(rconfig,Joints{});
+    Joints measured_dq{};
+    measured_dq[1] = .01;
+    hold_diagnostic.synchronize(Joints{}, measured_dq);
+    require(hold_diagnostic.hold_ready(), "hold velocity threshold must be inclusive");
+    measured_dq[1] = .010001;
+    hold_diagnostic.synchronize(Joints{}, measured_dq);
+    require(!hold_diagnostic.hold_ready(), "joint 2 velocity must invalidate hold readiness");
+    measured_dq[1] = 0.; measured_dq[6] = -.010001;
+    hold_diagnostic.synchronize(Joints{}, measured_dq);
+    require(!hold_diagnostic.hold_ready(), "negative joint 7 velocity must invalidate hold readiness");
+    hold_diagnostic.synchronize(Joints{}, Joints{});
+    require(hold_diagnostic.hold_ready(), "settled joints must restore hold readiness");
     RobolabMotion leader(rconfig,Joints{});
     Joints far{};far.fill(1.);leader.target(far);
     leader.update(.007);

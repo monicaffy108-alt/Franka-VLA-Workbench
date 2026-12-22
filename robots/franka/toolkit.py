@@ -81,7 +81,7 @@ class FrankaToolkit(Toolkit):
             )
 
     def close(self) -> None:
-        """Drain task tools, then disarm an attached native control bridge."""
+        """Drain task tools, then release the task-scoped Env client."""
         try:
             super().close()
         finally:

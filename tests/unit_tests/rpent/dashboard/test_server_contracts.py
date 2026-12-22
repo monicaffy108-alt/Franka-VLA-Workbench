@@ -242,3 +242,38 @@ def test_healthz_still_reports_transport_liveness_only(state: DashboardState) ->
 
     assert resp.status_code == 200
     assert resp.json() == {"ok": True}
+
+
+def test_frontend_assets_revalidate_and_entry_urls_change_on_restart(state):
+    import re
+
+    from fastapi import APIRouter
+    from fastapi.responses import Response
+
+    server = _server(state)
+    router = APIRouter()
+
+    @router.get("/robot/ui.js")
+    def robot_script():
+        return Response("// robot extension", media_type="text/javascript")
+
+    server.add_extension(router, script_url="/robot/ui.js")
+    client = _client(server)
+    response = client.get("/")
+    assert response.headers["cache-control"] == "no-cache, must-revalidate"
+    urls = re.findall(r'(?:src|href)="([^"]+)"', response.text)
+    for base in ("/static/dashboard.css", "/static/dashboard.js", "/robot/ui.js"):
+        url = next(url for url in urls if url.startswith(base + "?v="))
+        asset = client.get(url)
+        assert asset.status_code == 200
+        assert asset.headers["cache-control"] == "no-cache, must-revalidate"
+    module = client.get("/static/interaction.js")
+    assert module.headers["cache-control"] == "no-cache, must-revalidate"
+    cached = client.get(
+        "/static/interaction.js", headers={"If-None-Match": module.headers["etag"]}
+    )
+    assert cached.status_code == 304
+    assert cached.headers["cache-control"] == "no-cache, must-revalidate"
+    restarted = _client(_server(state)).get("/").text
+    old_entry = next(url for url in urls if url.startswith("/static/dashboard.js?v="))
+    assert old_entry not in restarted

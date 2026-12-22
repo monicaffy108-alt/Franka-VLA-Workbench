@@ -51,6 +51,14 @@ def load_native_calibrations(config: dict[str, Any], robot_ip: str) -> dict[str,
         matrix = np.eye(4)
         matrix[:3, :3] = Rotation.from_quat(quaternion).as_matrix()
         matrix[:3, 3] = translation
+        correction = entry.get("depth_correction")
+        depth_offset_m = 0.0
+        if correction is not None:
+            if not isinstance(correction, dict):
+                raise ValueError("depth_correction must be a mapping")
+            depth_offset_m = float(correction.get("additive_offset_m", 0.0))
+            if not np.isfinite(depth_offset_m) or abs(depth_offset_m) > 0.1:
+                raise ValueError("depth_correction.additive_offset_m is invalid")
         expected_f_t_ee = entry.get("expected_F_T_EE")
         if role == "wrist":
             expected_f_t_ee = np.asarray(expected_f_t_ee, dtype=float)
@@ -71,6 +79,7 @@ def load_native_calibrations(config: dict[str, Any], robot_ip: str) -> dict[str,
             "contract": contract,
             "source": str(path),
             "expected_F_T_EE": expected_f_t_ee,
+            "depth_offset_m": depth_offset_m,
         }
     return results
 

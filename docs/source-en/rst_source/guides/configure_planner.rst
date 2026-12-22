@@ -94,6 +94,13 @@ Relevant ``api`` planner knobs:
   text-only models. The agent then reasons from textual state alone,
   so task performance may not be satisfactory.
 
+Invalid tool arguments are recorded in the transcript and returned to the model
+with validation details; they never reach the robot tool. Repeated invalid calls
+remain bounded by ``--max-turns`` and the planner timeout. RPent does not invent
+missing coordinates or other required arguments. Tool-call records retain
+``raw_input`` alongside parsed ``input`` to distinguish empty response arguments
+from an explicit empty JSON object.
+
 For ``--interactive`` usage, see :ref:`Terminal interaction <quickstart-interactive>`.
 
 .. _planner-claude-code:

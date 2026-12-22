@@ -812,10 +812,18 @@ class DashboardState:
             raise ValueError("message text must not be blank")
         with self._condition:
             if (
-                not self._accepting_input
-                or self._planner_activity == "ended"
+                self._planner_activity == "ended"
                 or self._task_state in TERMINAL_RUN_STATES
             ):
+                raise InteractionUnavailableError(
+                    "Dashboard TaskRun is not active; submit "
+                    f"{self._task_spec['usage']} to start one"
+                )
+            if self._session_state == "switch_pending":
+                raise InteractionUnavailableError(
+                    "Dashboard TaskRun replacement is pending"
+                )
+            if not self._accepting_input:
                 raise InteractionUnavailableError(
                     "Dashboard Session is not accepting input"
                 )

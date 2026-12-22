@@ -1,0 +1,35 @@
+{
+  "status": "Reversible A/B experiment complete; receive-side scheduling causally implicated in millisecond host network stalls",
+  "design": "A/B/A/B/A; only ksoftirqd/16 scheduling alternated SCHED_OTHER0 and SCHED_FIFO99; each phase 4000 ICMP probes per robot, 2400-byte payload, 2ms interval; ping tasks FIFO80 on CPUs4 and6 in all five phases",
+  "groups": {
+    "ordinary": {
+      "samples": 24000,
+      "over_1ms": 1339,
+      "over_2ms": 464,
+      "max_rtt_ms_from_rounded_samples": 6.92
+    },
+    "fifo99": {
+      "samples": 16000,
+      "over_1ms": 1,
+      "over_2ms": 1,
+      "max_rtt_ms_from_rounded_samples": 2.06
+    }
+  },
+  "all_ping_exit_codes_zero": true,
+  "all_phases_zero_packet_loss": true,
+  "kernel_evidence": "Ordinary scheduling NET_RX pending max6.808/5.964/6.976ms. FIFO99 max0.038/0.024ms. Kernel ring contains only last roughly2.5-3.0s per phase, not all8s.",
+  "outlier": "B2 right icmp_seq494 RTT2.064ms lies outside retained CPU16 trace; cannot assign its cause.",
+  "restored": {
+    "policy": "SCHED_OTHER",
+    "priority": 0,
+    "tid": 114,
+    "cpu": 16,
+    "verified_live_after_experiment": true
+  },
+  "not_verified": [
+    "Real FCI control after applying priority",
+    "Permanent startup/boot preparation",
+    "Absolute absence of other latency sources or other Reflex causes"
+  ],
+  "no_robot_commands": true
+}

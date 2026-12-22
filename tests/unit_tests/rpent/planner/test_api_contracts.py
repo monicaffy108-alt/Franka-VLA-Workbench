@@ -475,11 +475,9 @@ def test_schema_validation_and_sequential_physical_tools(tmp_path):
     assert result.error is None
     assert positions == [1, 2]
     assert len(toolkit.calls) == 3  # Only validated calls reach the Toolkit.
-    assert [m["name"] for m in result.messages if m["role"] == "tool"] == [
-        "move",
-        "move",
-        "finish",
-    ]
+    returned = [m for m in result.messages if m["role"] == "tool"]
+    assert [m["name"] for m in returned] == ["move", "move", "move", "finish"]
+    assert json.loads(returned[0]["content"])["code"] == "invalid_tool_arguments"
 
 
 def test_finish_skips_sibling_actions_using_native_end_strategy(tmp_path):
@@ -1204,3 +1202,113 @@ def test_api_executes_readonly_calls_concurrently(tmp_path):
     assert sorted(completed) == ["left", "right"]
     assert result.finish_result == {"_finish": True, **FINISH_ARGS}
     assert result.stats["tool_calls"] == 3
+
+
+@pytest.mark.parametrize("recover", [False, True])
+def test_missing_pixel_arguments_are_recorded_without_sdk_retry_exhaustion(
+    tmp_path, recover
+):
+    """Replay two pairs of empty calls from the failed Franka task safely."""
+    from robots.franka.perception import back_project
+
+    events = Events()
+    toolkit = RobotToolkit(events)
+    projected = []
+
+    def project(**arguments):
+        projected.append(arguments)
+        return ToolResult(data={"point_base": [0.1, 0.2, 0.3]})
+
+    toolkit.add_tool(back_project.with_handler(project))
+    requests = 0
+
+    async def stream(messages, info):
+        nonlocal requests
+        requests += 1
+        if requests <= 2 or not recover:
+            yield tool("back_project", {}) | tool("back_project", {}, 1)
+        elif requests == 3:
+            errors = [
+                part.content
+                for message in messages
+                if isinstance(message, ModelRequest)
+                for part in message.parts
+                if isinstance(part, ToolReturnPart) and part.tool_name == "back_project"
+            ]
+            assert len(errors) == 4
+            details = [json.loads(error[0])["details"] for error in errors]
+            assert all("'row' is a required property" in detail for detail in details)
+            assert all("'col' is a required property" in detail for detail in details)
+            yield tool(
+                "back_project", {"row": 123, "col": 234, "camera": "third_person"}
+            )
+        else:
+            yield finish()
+
+    result, _, _ = solve(
+        tmp_path, FunctionModel(stream_function=stream), toolkit, events, max_turns=4
+    )
+    assert result.error is None
+    assert requests == 4
+    rejected = [
+        json.loads(m["content"])
+        for m in result.messages
+        if m["role"] == "tool"
+        and m["name"] == "back_project"
+        and "invalid_tool_arguments" in m["content"]
+    ]
+    assert len(rejected) == (4 if recover else 8)
+    assert all(item["received_arguments"] == {} for item in rejected)
+    calls = [
+        part
+        for message in result.messages
+        if message["role"] == "assistant"
+        for part in message["content"]
+        if part.get("type") == "tool_use" and part["name"] == "back_project"
+    ]
+    assert calls[0]["raw_input"] == "{}"
+    assert calls[0]["input"] == {}
+    assert len(projected) == (1 if recover else 0)
+    if recover:
+        assert projected[0]["row"] == 123 and projected[0]["col"] == 234
+        assert result.finish_result == {"_finish": True, **FINISH_ARGS}
+    else:
+        assert result.finish_result is None
+        assert toolkit.calls == []
+
+
+@pytest.mark.parametrize("after_tool", [False, True])
+def test_model_stream_disconnect_reports_cause_without_replaying_task(
+    tmp_path, after_tool
+):
+    from pydantic_ai.exceptions import ModelAPIError
+
+    from rpent.planner.api_loop import _model_stream_disconnected
+
+    class RemoteProtocolError(Exception):
+        pass
+
+    error = ModelAPIError("test-model", "Connection error.")
+    error.__cause__ = RemoteProtocolError(
+        "peer closed connection without sending complete message body (incomplete chunked read)"
+    )
+    calls = 0
+
+    async def stream(messages, info):
+        nonlocal calls
+        calls += 1
+        if after_tool and calls == 1:
+            yield tool("observe")
+            return
+        raise error
+
+    result, toolkit, _ = solve(tmp_path, FunctionModel(stream_function=stream))
+    assert "incomplete chunked read" in result.error
+    assert "not automatically replayed" in result.error
+    assert calls == (2 if after_tool else 1)
+    assert toolkit.calls == ([("observe", {})] if after_tool else [])
+    assert result.finish_result is None
+    assert not _model_stream_disconnected(
+        ModelAPIError("test-model", "Connection error.")
+    )
+    assert not _model_stream_disconnected(RuntimeError("incomplete chunked read"))

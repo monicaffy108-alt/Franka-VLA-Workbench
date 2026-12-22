@@ -78,6 +78,26 @@ def _restart_native_env(rpc, *, timeout_s: float = 30.0) -> dict:
     )
 
 
+def _home_robot(rpc, dashboard_state) -> dict:
+    """Execute an operator-confirmed RoboLab home while no task owns motion."""
+    session = dashboard_state.snapshot()
+    if (
+        session.get("state") in {"starting", "running"}
+        or session.get("session_state")
+        in {"task_starting", "switch_pending", "running"}
+        or session.get("pending_task") is not None
+    ):
+        raise RuntimeError("Stop the active RPent task before homing Franka")
+    control = rpc.call("env.control_status", timeout_s=3)
+    if not control.get("motion_enabled"):
+        raise RuntimeError("Enable Franka motion before homing")
+    if control.get("busy"):
+        raise RuntimeError("Another Franka control operation is already running")
+    from robots.franka.env_client import FrankaEnvClient
+
+    return FrankaEnvClient(rpc, reset_on_connect=False, disarm_on_close=False).home()
+
+
 def configure_dashboard(server, args) -> None:
     """Attach local routes without camera ownership or background FCI polling."""
     import yaml
@@ -139,6 +159,7 @@ def configure_dashboard(server, args) -> None:
             raise ValueError("Live camera must use a loopback service")
     router = APIRouter()
     reconnect_lock = threading.Lock()
+    home_lock = threading.Lock()
 
     @router.get("/api/franka/live.png")
     def live_frame(role: str = "wrist"):
@@ -207,6 +228,29 @@ def configure_dashboard(server, args) -> None:
             )
         except Exception as error:
             return JSONResponse({"error": str(error)}, status_code=409)
+
+    @router.post("/api/franka/home")
+    def home(request: Request, payload: dict = Body(default={})):
+        """Move to the configured RoboLab home after explicit local confirmation."""
+        if not _operator_request_allowed(request):
+            return JSONResponse(
+                {"error": "Operator request must be same-origin"}, status_code=403
+            )
+        if payload.get("confirmed") is not True:
+            return JSONResponse(
+                {"error": "RoboLab home motion requires explicit confirmation"},
+                status_code=422,
+            )
+        if not home_lock.acquire(blocking=False):
+            return JSONResponse(
+                {"error": "Franka home is already running"}, status_code=409
+            )
+        try:
+            return JSONResponse(_home_robot(rpc, server._state))
+        except Exception as error:
+            return JSONResponse({"error": str(error)}, status_code=409)
+        finally:
+            home_lock.release()
 
     @router.post("/api/franka/reconnect")
     def reconnect(request: Request):

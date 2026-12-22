@@ -43,6 +43,7 @@ const COPY = {
     composerKeys: "Enter to send · Shift+Enter for newline · Esc to interrupt",
     commandPlaceholder: (usage) => usage,
     commandKeys: (usage) => `Enter to submit · ${usage}`,
+    commandOnlyNotice: (usage) => `This TaskRun is not accepting messages; enter ${usage} to start a new TaskRun.`,
     sessionStarting: "Starting shared robot services…",
     commandReady: (usage) => `Ready for ${usage}.`,
     taskStarting: "Starting the selected TaskRun…",
@@ -116,6 +117,8 @@ const COPY = {
     episodeReplayTitle: "Click to replay the full episode",
     thinking: (count) => `thinking · ${count.toLocaleString()} chars`,
     toolCalls: "tool calls",
+    toolReturn: "Return value",
+    toolReturnError: "Error return",
     eventCount: (count) => `${count} events`,
     actionCaption: (step, action) => `action #${step} ${action}`,
     frameCaption: (label, index) => `${label} · frame #${index}`,
@@ -151,6 +154,7 @@ const COPY = {
     composerKeys: "Enter 发送 · Shift+Enter 换行 · Esc 中断",
     commandPlaceholder: (usage) => usage,
     commandKeys: (usage) => `Enter 提交 · ${usage}`,
+    commandOnlyNotice: (usage) => `当前 TaskRun 不接受普通消息；请输入 ${usage} 开始新的 TaskRun。`,
     sessionStarting: "正在启动共享环境服务…",
     commandReady: (usage) => `可提交 ${usage}。`,
     taskStarting: "正在启动已选 TaskRun…",
@@ -223,6 +227,8 @@ const COPY = {
     episodeReplayTitle: "点击回放完整过程",
     thinking: (count) => `思考 · ${count.toLocaleString()} 字符`,
     toolCalls: "次工具调用",
+    toolReturn: "返回值",
+    toolReturnError: "错误返回",
     eventCount: (count) => `${count} 条事件`,
     actionCaption: (step, action) => `动作 #${step} ${action}`,
     frameCaption: (label, index) => `${label} · 第 ${index} 帧`,
@@ -963,8 +969,21 @@ function makeToolEl(ev) {
     div.querySelector(".args").textContent = fmtArgs(ev.args);
   } else {
     const isErr = ev.result && ev.result.is_error;
-    div.innerHTML = `← <span class="tname ${isErr ? "err" : ""}">${ev.tool}</span> <span class="args"></span>`;
-    div.querySelector(".args").textContent = fmtArgs(ev.result);
+    const details = document.createElement("details");
+    details.className = "tool-result-details";
+    const summary = document.createElement("summary");
+    const name = document.createElement("span");
+    name.className = `tname${isErr ? " err" : ""}`;
+    name.textContent = ev.tool;
+    const label = document.createElement("span");
+    label.className = "tool-result-label";
+    label.textContent = isErr ? copy.toolReturnError : copy.toolReturn;
+    summary.append("← ", name, " · ", label);
+    const payload = document.createElement("pre");
+    payload.className = "args";
+    payload.textContent = fmtArgs(ev.result);
+    details.append(summary, payload);
+    div.appendChild(details);
   }
   return div;
 }
@@ -1125,6 +1144,9 @@ function playEpisodeVideo() {
 function refreshFrame(idx, opts = {}) {
   if (mediaState.kind === null) return;
   const source = opts.source || "auto";
+  if (source === "user") {
+    $(".framewrap").dispatchEvent(new CustomEvent("dashboard:show-capture"));
+  }
 
   if (mediaState.kind === "actionVideo") {
     if (!mediaState.actionVideo) return;
@@ -1290,7 +1312,7 @@ function setupSplitter(handle, opts) {
       if (opts.axis === "x") {
         v = opts.fromEnd ? rect.right - ev.clientX : ev.clientX - rect.left;
       } else {
-        v = opts.fromEnd ? rect.bottom - ev.clientY : ev.clientY - rect.top;
+        v = opts.fromEnd ? rect.bottom - ev.clientY : ev.clientY - rect.top + opts.container.scrollTop;
       }
       const limit = opts.axis === "x" ? rect.width : rect.height;
       v = Math.max(opts.min, Math.min(v, limit - opts.max));

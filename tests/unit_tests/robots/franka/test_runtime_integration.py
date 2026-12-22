@@ -181,9 +181,7 @@ def test_same_client_connects_both_env_contracts(backend, meta, runtime_args):
 
 
 def test_dashboard_connection_does_not_disarm_native_env(runtime_args):
-    Path(runtime_args.robot_config).write_text(
-        "robot: {backend: pi05_droid}\n"
-    )
+    Path(runtime_args.robot_config).write_text("robot: {backend: pi05_droid}\n")
     runtime_args.dashboard = True
     calls = []
 
@@ -197,7 +195,10 @@ def test_dashboard_connection_does_not_disarm_native_env(runtime_args):
 
     client = robot_spec._connect_env(SimpleNamespace(call=call), runtime_args)
     assert isinstance(client, FrankaEnvClient)
-    assert calls == ["env.get_env_meta", "env.get_env_meta"]
+    client.close()
+    next_client = robot_spec._connect_env(SimpleNamespace(call=call), runtime_args)
+    next_client.close()
+    assert calls == ["env.get_env_meta"] * 4
 
 
 def test_policy_env_mismatch_is_rejected_before_reset(runtime_args):

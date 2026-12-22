@@ -358,6 +358,13 @@ export function createInteractionController({ copy, select }) {
     const interaction = snapshot.interaction;
 
     if (
+      previous?.input_mode !== "conversation"
+      && interaction.input_mode === "conversation"
+    ) {
+      state.requestError = null;
+    }
+
+    if (
       previous?.interrupt_requested
       && !interaction.interrupt_requested
       && !errorText(interaction.last_error)
@@ -390,6 +397,12 @@ export function createInteractionController({ copy, select }) {
       || interaction.input_mode === "disabled"
       || state.submissionInFlight
     ) return;
+
+    if (interaction.input_mode !== "conversation" && !text.startsWith("/")) {
+      state.requestError = copy.commandOnlyNotice(state.taskUsage);
+      render();
+      return;
+    }
 
     state.submissionInFlight = true;
     state.requestError = null;

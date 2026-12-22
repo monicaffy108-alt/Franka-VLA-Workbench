@@ -62,10 +62,23 @@ target_include_directories(robolab_bridge_core_test PRIVATE "${PI05_ROBOLAB_SRC}
 target_link_libraries(robolab_bridge_core_test PRIVATE
   ruckig::ruckig nlohmann_json::nlohmann_json Threads::Threads)
 add_test(NAME robolab_bridge_core_test COMMAND robolab_bridge_core_test)
+add_executable(robolab_realtime_preflight_test
+  "${PI05_ROBOLAB_SRC}/realtime_preflight_test.cpp")
+target_include_directories(robolab_realtime_preflight_test PRIVATE "${PI05_ROBOLAB_SRC}")
+target_link_libraries(robolab_realtime_preflight_test PRIVATE Threads::Threads)
+add_test(NAME robolab_realtime_preflight_test COMMAND robolab_realtime_preflight_test)
 
 # The original RoboLab Cartesian planner runs only outside the RT torque loop.
 find_package(Eigen3 REQUIRED)
 set(PI05_CARTESIAN_SRC "${CMAKE_CURRENT_SOURCE_DIR}/vendor/robolab_cartesian")
+if(NOT PI05_WITH_FRANKA)
+  # Publish FK/Jacobian feedback in the mock so Cartesian tasks can round-trip.
+  target_sources(robolab_pi05_franka_bridge PRIVATE
+    "${PI05_CARTESIAN_SRC}/src/cartesian_control/jacobian_calculator.cpp")
+  target_include_directories(robolab_pi05_franka_bridge PRIVATE "${PI05_CARTESIAN_SRC}/include")
+  target_link_libraries(robolab_pi05_franka_bridge PRIVATE Eigen3::Eigen)
+  target_compile_definitions(robolab_pi05_franka_bridge PRIVATE PI05_MOCK_KINEMATICS=1)
+endif()
 add_executable(robolab_cartesian_plan
   adapters/cartesian_plan.cpp
   "${PI05_CARTESIAN_SRC}/src/cartesian_control/cartesian_controller.cpp"
@@ -80,3 +93,23 @@ add_executable(robolab_cartesian_core_test
 target_include_directories(robolab_cartesian_core_test PRIVATE "${PI05_CARTESIAN_SRC}/include")
 target_link_libraries(robolab_cartesian_core_test PRIVATE Eigen3::Eigen)
 add_test(NAME robolab_cartesian_core_test COMMAND robolab_cartesian_core_test)
+
+# Deterministic task lifecycle tests: no sockets, hardware, or wall-clock sleeps.
+add_executable(robolab_task_executor_test adapters/task_executor_test.cpp)
+target_include_directories(robolab_task_executor_test PRIVATE "${PI05_ROBOLAB_SRC}")
+target_link_libraries(robolab_task_executor_test PRIVATE ruckig::ruckig nlohmann_json::nlohmann_json)
+target_compile_options(robolab_task_executor_test PRIVATE -UNDEBUG)
+add_test(NAME robolab_task_executor_test COMMAND robolab_task_executor_test
+  "${CMAKE_CURRENT_SOURCE_DIR}/config/bridge.mock.json")
+
+# Capability inspection must exit before opening sockets or hardware.
+add_test(NAME robolab_bridge_capabilities
+  COMMAND robolab_pi05_franka_bridge --capabilities)
+set_tests_properties(robolab_bridge_capabilities PROPERTIES
+  PASS_REGULAR_EXPRESSION "\"task_control_version\":1" TIMEOUT 5)
+
+add_executable(robolab_network_priority_test adapters/network_priority_test.cpp)
+target_include_directories(robolab_network_priority_test PRIVATE "${PI05_ROBOLAB_SRC}")
+target_link_libraries(robolab_network_priority_test PRIVATE Threads::Threads)
+target_compile_options(robolab_network_priority_test PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic)
+add_test(NAME robolab_network_priority_test COMMAND robolab_network_priority_test)

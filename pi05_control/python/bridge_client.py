@@ -27,6 +27,10 @@ class BridgeError(RuntimeError):
     """Raised when the native bridge rejects or cannot service a request."""
 
 
+class BridgeTransportError(BridgeError):
+    """The peer may have accepted a request whose acknowledgement was lost."""
+
+
 class BridgeClient:
     """Own one bridge claim and preserve its ordered command sequence."""
 
@@ -37,6 +41,7 @@ class BridgeClient:
         self.session: str | None = None
         self.sequence = 0
         self._sequence_uncertain = False
+        self._heartbeat_sequence = 0
 
     def request(self, payload: dict[str, Any]) -> dict[str, Any]:
         wire = (
@@ -51,16 +56,16 @@ class BridgeClient:
                 while b"\n" not in response:
                     chunk = client.recv(4096)
                     if not chunk:
-                        raise BridgeError("bridge closed the connection")
+                        raise BridgeTransportError("bridge closed the connection")
                     response.extend(chunk)
                     if len(response) > 65536:
-                        raise BridgeError("bridge response exceeded 64 KiB")
+                        raise BridgeTransportError("bridge response exceeded 64 KiB")
         except (OSError, TimeoutError) as exc:
-            raise BridgeError(f"bridge request failed: {exc}") from exc
+            raise BridgeTransportError(f"bridge request failed: {exc}") from exc
         try:
             result = json.loads(response.split(b"\n", 1)[0])
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise BridgeError("bridge returned malformed JSON") from exc
+            raise BridgeTransportError("bridge returned malformed JSON") from exc
         if not result.get("ok", False):
             raise BridgeError(str(result.get("error") or "bridge rejected request"))
         return result
@@ -71,12 +76,13 @@ class BridgeClient:
         self.session = str(state["session"])
         return state
 
-    def claim(self) -> dict[str, Any]:
+    def claim(self, *, execution_mode: str = "stream") -> dict[str, Any]:
         """Claim the current bridge session for this client."""
         state = self.state()
         self.request(
             {
                 "op": "claim",
+                "execution_mode": execution_mode,
                 "protocol": 1,
                 "session": self.session,
                 "controller_id": self.controller_id,
@@ -108,6 +114,9 @@ class BridgeClient:
                     **values,
                 }
             )
+        except BridgeTransportError:
+            self._sequence_uncertain = True
+            raise
         except Exception:
             self.sequence -= 1
             raise
@@ -131,9 +140,46 @@ class BridgeClient:
             gripper_width=float(gripper_width),
         )
 
+    def home(
+        self,
+        *,
+        q_target: list[float],
+        gripper_width: float,
+        state_sequence: int,
+    ) -> dict[str, Any]:
+        """Submit an absolute joint target with RoboLab's home profile."""
+        return self._control(
+            "command",
+            state_sequence,
+            q_target=[float(value) for value in q_target],
+            gripper_width=float(gripper_width),
+            motion_profile="home",
+        )
+
     def hold(self, *, state_sequence: int) -> dict[str, Any]:
         """Request a bridge-managed hold and preserve command ordering."""
         return self._control("hold", state_sequence)
+
+    def task(self, *, state_sequence: int, **payload: Any) -> dict[str, Any]:
+        """Submit one bounded goal, home operation, or DROID action block."""
+        return self._control("task", state_sequence, **payload)
+
+    def cancel(self, *, state_sequence: int) -> dict[str, Any]:
+        """Cancel execution and wait for held status before another task."""
+        return self._control("cancel", state_sequence)
+
+    def heartbeat(self) -> dict[str, Any]:
+        """Renew owner liveness without resending targets or consuming task IDs."""
+        self._heartbeat_sequence += 1
+        return self.request(
+            {
+                "op": "heartbeat",
+                "protocol": 1,
+                "session": self.session,
+                "controller_id": self.controller_id,
+                "heartbeat_sequence": self._heartbeat_sequence,
+            }
+        )
 
     def stop(self) -> dict[str, Any]:
         """Permanently stop the current bridge session."""

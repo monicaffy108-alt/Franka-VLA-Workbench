@@ -24,18 +24,25 @@ vla:
 native_control:
   # Policy action mapping is independent of Cartesian joint_delta_scale.
   droid_actions:
-    contract_id: droid_normalized_joint_velocity_local_limits_v1
+    contract_id: droid_measured_anchor_binary_gripper_v4
     frequency_hz: 15.0
+    # OpenPI DROID open_loop_horizon: execute a prefix, then re-observe.
     execution_horizon: 8
+    reference_lead_rad: 0.05
+    policy_wait_timeout_s: 5.0
   camera_urls:
     external: http://127.0.0.1:8766/raw/base
     wrist: http://127.0.0.1:8765/raw/wrist
+  # Keep status/health traffic off the libfranka callback CPU.
+  command_cpu: 13
+  gil_switch_interval_s: 0.001
   pi05_bridge:
     enabled: true
     executable: build/pi05_control/robolab_pi05_franka_bridge
     config: pi05_control/config/bridge.real.example.json
     socket: /tmp/rpent-pi05-franka.sock
-    control_hz: 15.0
+    # Legacy adapter metadata only; C++ schedules 15 Hz action blocks.
+    control_hz: 100.0
 
 workspace:
   target_ee_pose: [0.65875577, 0.04438992, 0.07458871, 2.94857731, -0.0676843, -0.18130717]

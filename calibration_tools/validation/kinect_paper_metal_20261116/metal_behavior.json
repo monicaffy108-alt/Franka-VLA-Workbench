@@ -1,0 +1,65 @@
+{
+  "regions": {
+    "M1 left": {
+      "pixels": 591,
+      "center": [
+        156,
+        331
+      ],
+      "bias_median_mm": 39.395634924039655,
+      "bias_mean_mm": 45.539775301753686,
+      "spatial_std_mm": 22.153147083190877,
+      "temporal_mad_median_mm": 2.5,
+      "temporal_mad_p95_mm": 5.0,
+      "valid_fraction_20_frames": 0.9916243654822335
+    },
+    "M2 near-left": {
+      "pixels": 967,
+      "center": [
+        226,
+        340
+      ],
+      "bias_median_mm": 30.001358888644745,
+      "bias_mean_mm": 31.00053008267653,
+      "spatial_std_mm": 12.432481599726716,
+      "temporal_mad_median_mm": 1.5,
+      "temporal_mad_p95_mm": 3.0,
+      "valid_fraction_20_frames": 0.9998965873836608
+    },
+    "M3 near-right": {
+      "pixels": 1147,
+      "center": [
+        382,
+        337
+      ],
+      "bias_median_mm": 17.50946885061603,
+      "bias_mean_mm": 20.221531055882927,
+      "spatial_std_mm": 6.9215336937376355,
+      "temporal_mad_median_mm": 1.0,
+      "temporal_mad_p95_mm": 2.0,
+      "valid_fraction_20_frames": 1.0
+    },
+    "M4 right": {
+      "pixels": 1242,
+      "center": [
+        432,
+        333
+      ],
+      "bias_median_mm": 25.28988126681776,
+      "bias_mean_mm": 26.227135673508286,
+      "spatial_std_mm": 9.239128623188122,
+      "temporal_mad_median_mm": 1.0,
+      "temporal_mad_p95_mm": 2.0,
+      "valid_fraction_20_frames": 1.0
+    }
+  },
+  "global_metal_correction_candidate_mm": -25.5351477496896,
+  "global_correction_residual": {
+    "median_mm": 0.0,
+    "rms_mm": 16.947286708115193,
+    "std_mm": 16.548512019042047,
+    "p05_mm": -12.785482025422311,
+    "p95_mm": 30.01838126978368
+  },
+  "interpretation": "Metal bias is strongly position-dependent; one global correction leaves large residuals."
+}
