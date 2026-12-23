@@ -2,6 +2,7 @@
 """Boot restoration tests without systemd, root writes, or scheduler changes."""
 
 import json
+import os
 import stat
 from contextlib import nullcontext
 from pathlib import Path
@@ -13,15 +14,29 @@ from robots.franka import fix_fci_network_priority as setup
 from robots.franka import install_network_priority_service as installer
 
 
+class _RootOwnedOs:
+    """Stand-in for ``setup.os`` that reports a root-owned regular file.
+
+    Patching ``os.fstat`` on the shared ``os`` module would also replace the
+    call that pytest's own capture machinery makes; scoping the fake to the
+    module under test keeps the patch local.
+    """
+
+    def __init__(self, mode: int) -> None:
+        self._mode = mode
+
+    def __getattr__(self, name: str):
+        return getattr(os, name)
+
+    def fstat(self, _fd: int) -> SimpleNamespace:
+        return SimpleNamespace(st_uid=0, st_mode=stat.S_IFREG | self._mode)
+
+
 @pytest.fixture
 def boot(monkeypatch, tmp_path):
     config = tmp_path / "config.json"
     config.write_text(json.dumps({"robot_ip": "192.0.2.60"}))
-    monkeypatch.setattr(
-        setup.os,
-        "fstat",
-        lambda _: SimpleNamespace(st_uid=0, st_mode=stat.S_IFREG | 0o644),
-    )
+    monkeypatch.setattr(setup, "os", _RootOwnedOs(0o644))
     monkeypatch.setattr(setup, "setup_lock", nullcontext)
     monkeypatch.setattr(setup, "require_no_bridge", lambda: None)
     return config
@@ -71,11 +86,7 @@ def test_boot_readiness_wait_is_bounded(boot, monkeypatch):
 
 
 def test_boot_rejects_user_writable_config(boot, monkeypatch):
-    monkeypatch.setattr(
-        setup.os,
-        "fstat",
-        lambda _: SimpleNamespace(st_uid=0, st_mode=stat.S_IFREG | 0o666),
-    )
+    monkeypatch.setattr(setup, "os", _RootOwnedOs(0o666))
     with pytest.raises(RuntimeError, match="root-owned"):
         setup.boot_prepare(boot)
 

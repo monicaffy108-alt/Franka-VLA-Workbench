@@ -39,7 +39,12 @@ dependencies = [
     "httpx[socks]>=0.27,<1",
     "jsonschema>=4.18",
     "claude-agent-sdk>=0.1.60",
-    "openai-codex>=0.1.0b3",
+    # Newer releases refuse a CODEX_HOME under the system temporary directory,
+    # which the offline grounding tests use.
+    "openai-codex>=0.1.0b3,<0.164",
+    # anthropic 2.x changes request construction that the planner contract
+    # tests pin.
+    "anthropic>=1,<2",
     "mcp>=1.23.0,<2.0.0",
     "huggingface_hub>=0.24",
     "prompt-toolkit>=3.0.48",
