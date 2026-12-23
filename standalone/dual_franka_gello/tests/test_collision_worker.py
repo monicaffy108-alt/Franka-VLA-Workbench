@@ -14,7 +14,11 @@ import pytest
 
 PACKAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE / "python"))
-from dual_franka_gello.collision import CollisionConfig, CollisionProcess, send_latest  # noqa: E402
+from dual_franka_gello.collision import (  # noqa: E402
+    CollisionConfig,
+    CollisionProcess,
+    send_latest,
+)
 
 
 @pytest.mark.parametrize("blocked_log", [False, True])

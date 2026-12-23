@@ -7,8 +7,10 @@ repos:
       - id: ruff
         args: ["--preview", "--fix"]
         stages: [pre-commit]
+        exclude: ^pi05_control/vendor/
       - id: ruff-format
         stages: [pre-commit]
+        exclude: ^pi05_control/vendor/
 
   - repo: https://github.com/commit-check/commit-check
     rev: "v2.11.1"

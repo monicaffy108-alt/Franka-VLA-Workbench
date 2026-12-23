@@ -34,7 +34,9 @@ dependencies = [
     "tomli>=2; python_version < '3.11'",
     "fastapi>=0.110",
     "uvicorn>=0.27",
-    "httpx[socks]>=0.27",
+    # httpx 1.x pre-releases drop the AsyncClient/TransportError API that
+    # pydantic-ai and httpx-sse still import, so stay on the 0.x line.
+    "httpx[socks]>=0.27,<1",
     "jsonschema>=4.18",
     "claude-agent-sdk>=0.1.60",
     "openai-codex>=0.1.0b3",
@@ -280,6 +282,8 @@ timeout = 60
 line-length = 88
 indent-width = 4
 target-version = "py311"
+# Third-party sources are vendored verbatim and keep their upstream style.
+extend-exclude = ["pi05_control/vendor"]
 
 [tool.ruff.lint]
 isort = {known-first-party = ["rpent"]}

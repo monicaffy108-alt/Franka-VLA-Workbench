@@ -312,9 +312,7 @@ def main() -> None:
         np.asarray(data["camera"]["K"], dtype=float),
         seed,
         image_height=data["camera"]["height"],
-        pixel_transform=data["camera"].get(
-            "intrinsics_pixel_transform", "identity"
-        ),
+        pixel_transform=data["camera"].get("intrinsics_pixel_transform", "identity"),
     )
     output = args.session / "result.json"
     output.write_text(json.dumps({"schema": SCHEMA, **result}, indent=2))

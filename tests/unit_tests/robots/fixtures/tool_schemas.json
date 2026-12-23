@@ -83,7 +83,7 @@
       },
       {
         "name": "back_project",
-        "description": "Back-project one wrist or external-camera pixel into Franka base coordinates.",
+        "description": "Back-project one pixel into Franka base coordinates.\n\n``row`` and ``col`` are required integer image coordinates. Use\n``camera='third_person'`` for the external view or ``camera='wrist'`` for\nthe wrist view. Do not call this tool until both pixel coordinates are\nknown from the corresponding image. Coordinates are zero-based pixels of\nthat displayed image: top-left origin, row=y downward, col=x rightward.\nDo not normalize, resize, rotate, or pre-flip the coordinates. In particular,\nintrinsics_pixel_transform='flip_y' is handled inside this tool, not by callers.",
         "input_schema": {
           "type": "object",
           "properties": {
@@ -98,7 +98,7 @@
       },
       {
         "name": "back_project_correspondence",
-        "description": "Fuse matched wrist and external-camera pixels into a Franka base point.",
+        "description": "Fuse pixels of the same physical point from the two displayed images.\n\nUse zero-based displayed-image row=y downward and col=x rightward from the\ntop-left corner. Do not normalize or pre-flip pixels; camera transforms,\nincluding intrinsics_pixel_transform='flip_y', are applied internally.",
         "input_schema": {
           "type": "object",
           "properties": {

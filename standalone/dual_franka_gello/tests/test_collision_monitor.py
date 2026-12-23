@@ -17,7 +17,11 @@ PACKAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE / "python"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from dual_franka_gello.collision import CollisionConfig, CollisionFeedback, send_latest  # noqa: E402
+from dual_franka_gello.collision import (  # noqa: E402
+    CollisionConfig,
+    CollisionFeedback,
+    send_latest,
+)
 from dual_franka_gello.coordinator import TeleopMode  # noqa: E402
 from test_coordinator import build, build_home  # noqa: E402
 

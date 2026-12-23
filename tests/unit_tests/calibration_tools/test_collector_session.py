@@ -372,9 +372,9 @@ def test_camera_geometry_maps_flipped_display_rows(session):
     intrinsic = geometry.pnp_points(displayed)
     assert np.allclose(intrinsic, [[[123.0, camera["height"] - 1 - 200.0]]])
     object_point = np.array([[[0.0, 0.0, 1.0]]], dtype=float)
-    projected = geometry.project(
-        object_point, np.zeros(3), np.zeros(3)
-    ).reshape(-1, 2)[0]
+    projected = geometry.project(object_point, np.zeros(3), np.zeros(3)).reshape(-1, 2)[
+        0
+    ]
     assert np.allclose(
         projected,
         [camera["K"][0][2], camera["height"] - 1 - camera["K"][1][2]],

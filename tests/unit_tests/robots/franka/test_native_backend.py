@@ -1671,7 +1671,9 @@ def test_task_session_ownership_and_health_bypass_motion_lock(backend):
     assert backend.release_task_session(owner)["ok"]
 
 
-@pytest.mark.parametrize("timed_block", [False, True], ids=["fixed-goal", "timed-block"])
+@pytest.mark.parametrize(
+    "timed_block", [False, True], ids=["fixed-goal", "timed-block"]
+)
 def test_execute_task_consumes_terminal_result_without_polling_or_resending(
     backend, timed_block
 ):
@@ -2051,11 +2053,14 @@ def test_wrist_observation_does_not_request_external_camera(backend, monkeypatch
         return _png(), {}
 
     monkeypatch.setattr(backend, "camera_frame", camera)
-    monkeypatch.setattr(backend, "_bridge_runtime_state", lambda: _bridge_state(width=0.04))
+    monkeypatch.setattr(
+        backend, "_bridge_runtime_state", lambda: _bridge_state(width=0.04)
+    )
     obs = NativeFacade(backend)._dispatch("env.get_wrist_observation", (), {})
     np.testing.assert_array_equal(obs["wrist_images"], [[[1, 2, 3]]])
     assert obs["tcp_pose"] == [0, 0, 0, 0, 0, 0, 1]
     assert obs["gripper_width_m"] == 0.04
+
 
 def test_smolvla_prefix_uses_one_native_joint_block_and_returns_feedback(
     backend, monkeypatch

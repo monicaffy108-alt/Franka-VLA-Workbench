@@ -1801,7 +1801,9 @@ class NativeBackend:
             if self._chunk_active:
                 raise ValueError("Another Franka control operation is already running")
             if self._policy_finished or self._policy_cancelled:
-                raise RuntimeError("DROID policy session has finished or been cancelled")
+                raise RuntimeError(
+                    "DROID policy session has finished or been cancelled"
+                )
             policy_session = self._policy_session
             if policy_session:
                 self.validate_task_session(self._upstream_owner)
@@ -1812,7 +1814,9 @@ class NativeBackend:
                 self._require_motion_enabled()
                 # A cancel or expired lease during IK must not dispatch a block.
                 if self._policy_cancelled or self._policy_session != policy_session:
-                    raise TaskCancelled("Franka policy cancelled before block submission")
+                    raise TaskCancelled(
+                        "Franka policy cancelled before block submission"
+                    )
                 if policy_session:
                     self.validate_task_session(self._upstream_owner)
                 self._policy_wait_started = None
@@ -1847,7 +1851,9 @@ class NativeBackend:
             translation, rotation, opened = decode_libero_action(row)
             target = initial.copy()
             target[:3, 3] += translation
-            target[:3, :3] = Rotation.from_rotvec(rotation).as_matrix() @ initial[:3, :3]
+            target[:3, :3] = (
+                Rotation.from_rotvec(rotation).as_matrix() @ initial[:3, :3]
+            )
             self._check_workspace_target(target)
             plan = self._plan_cartesian_target(seed, target)
             # The native executor clips this normalized delta and re-anchors it
